@@ -1,16 +1,45 @@
-# React + Vite
+# Grillo Shawarma POS - High Performance Billing Application
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> High-velocity, touch-optimized Point of Sale (POS) billing application engineered specifically for fast-casual Shawarma outlets. Built with React, Vite, Vanilla CSS, Thermal 80mm Receipt Printing, Real-Time Sales Analytics, and ZTNA Security Overlay.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚀 Recommended GitHub Repository Details
 
-## React Compiler
+* **Repository Name**: `shawarma-pos` (or `grillo-shawarma-pos`)
+* **Short Description**: `High-performance, touch-optimized Shawarma Shop POS billing system with 80mm thermal printing, real-time sales graphs, multi-channel payments, and ZTNA security overlay.`
+* **Topics**: `pos`, `react`, `vite`, `billing-system`, `shawarma-pos`, `thermal-printer`, `vercel`, `sales-analytics`, `zero-trust`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## ✨ Features Overview
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- 🥙 **High-Velocity Touch Menu Grid**: Fast category filtering (*Wraps, Platters, Sides, Beverages*), real-time search, and item customizer.
+- 🛒 **Atomic Cart Mechanics**: Inline quantity modifiers, item notes input, and order mode selectors (`Dine-In`, `Takeaway`, `Delivery`) with automatic 5% GST tax calculation.
+- 💳 **Multi-Channel Payments**: Cash flow with change calculator, dynamic UPI QR code generator, and simulated Card terminal authorization.
+- 🖨️ **Resilient 80mm Thermal Receipt Printing**: Dedicated `@media print` CSS layout for 80mm thermal paper with monospace formatting and one-click printing (`window.print()`).
+- 📊 **Real-Time Executive Sales Analytics**: Dynamic 6-month monthly revenue trend bar chart, top 5 bestselling products leaderboard, category revenue breakdown, and 1-click CSV report export.
+- 🔒 **ZTNA Security Overlay & Remote Diagnostics**: `127.0.0.1` localhost binding, WireGuard/Tailscale mesh status, device ACL profiles, event trace log stream, and JSON/SQL disaster recovery backups.
+- 📦 **1-Click Admin PC Desktop Deployment**: Automated Windows shortcut generator (`create-desktop-shortcut.vbs`), Node production HTTP server (`server.js`), and standalone PWA desktop app installation.
+
+---
+
+## 🛠️ Local Development & Production Commands
+
+### Development Server
+```bash
+npm install
+npm run dev
+```
+
+### Production HTTP Server (Port 8080)
+```bash
+npm run build
+node server.js
+```
+
+### 1-Click Windows Admin PC Launcher
+Double-click `start-pos.bat` or run:
+```cmd
+setup-admin-pc.bat
+```
