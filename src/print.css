@@ -1,0 +1,100 @@
+/* Thermal 80mm Print Rules */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 80mm !important;
+    user-select: text !important;
+    -webkit-user-select: text !important;
+  }
+
+  /* Hide all interactive POS web elements during printing */
+  .no-print-interface,
+  .app-header,
+  .pos-layout,
+  .modal-overlay,
+  .admin-layout {
+    display: none !important;
+  }
+
+  /* Show only thermal print wrapper */
+  .thermal-receipt-print-wrapper {
+    display: block !important;
+    width: 76mm !important;
+    margin: 0 auto !important;
+    padding: 2mm !important;
+    background: #fff !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  .thermal-header {
+    text-align: center !important;
+    margin-bottom: 8px !important;
+  }
+
+  .thermal-title {
+    font-size: 16px !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    margin-bottom: 2px !important;
+  }
+
+  .thermal-subtitle {
+    font-size: 10px !important;
+  }
+
+  .receipt-divider {
+    border: none !important;
+    border-top: 1px dashed #000 !important;
+    margin: 6px 0 !important;
+  }
+
+  .receipt-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 6px 0 !important;
+  }
+
+  .receipt-table th {
+    text-align: left !important;
+    border-bottom: 1px dashed #000 !important;
+    padding-bottom: 4px !important;
+    font-size: 10px !important;
+    text-transform: uppercase !important;
+  }
+
+  .receipt-table td {
+    padding: 3px 0 !important;
+    vertical-align: top !important;
+    font-size: 11px !important;
+  }
+
+  .text-right {
+    text-align: right !important;
+  }
+
+  .text-center {
+    text-align: center !important;
+  }
+
+  .bold {
+    font-weight: bold !important;
+  }
+
+  .thermal-footer {
+    text-align: center !important;
+    margin-top: 12px !important;
+    font-size: 10px !important;
+  }
+}
+
+/* Hide print wrapper in screen mode */
+@media screen {
+  .thermal-receipt-print-wrapper {
+    display: none;
+  }
+}
