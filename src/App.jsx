@@ -38,6 +38,7 @@ export default function App() {
   const [customerName, setCustomerName] = useState('');
   const [tableNumber, setTableNumber] = useState('');
   const [activePendingId, setActivePendingId] = useState(null);
+  const [originalItemsForKOT, setOriginalItemsForKOT] = useState([]);
 
   // Modals state
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
@@ -135,6 +136,7 @@ export default function App() {
   const handleClearCart = () => {
     setCartItems([]);
     setActivePendingId(null);
+    setOriginalItemsForKOT([]);
   };
 
   // KOT Flow (Send to Kitchen & Save Pending Order)
@@ -146,6 +148,28 @@ export default function App() {
     if (cartItems.length === 0) {
       alert('Cart is empty. Please add items before sending to kitchen.');
       return;
+    }
+
+    // Determine if this is a modification with newly added items
+    let ticketType = 'KOT';
+    let printItems = cartItems;
+
+    if (originalItemsForKOT.length > 0) {
+      // Find only newly added items or increased quantities
+      const newAdditions = [];
+      cartItems.forEach(item => {
+        const orig = originalItemsForKOT.find(o => o.id === item.id);
+        if (!orig) {
+          newAdditions.push({ ...item });
+        } else if (item.quantity > orig.quantity) {
+          newAdditions.push({ ...item, quantity: item.quantity - orig.quantity });
+        }
+      });
+
+      if (newAdditions.length > 0) {
+        ticketType = 'KOT_NEW_ITEMS';
+        printItems = newAdditions;
+      }
     }
 
     const kotNumber = getNextKOTNumber();
@@ -162,15 +186,20 @@ export default function App() {
     const updatedPendingList = savePendingOrder(pendingPayload);
     setPendingOrders(updatedPendingList);
 
-    // Open KOT Receipt modal for 80mm print
-    setKotTicket(pendingPayload);
+    // Open KOT Receipt modal for 80mm print (prints ONLY new items if modified)
+    setKotTicket({
+      ...pendingPayload,
+      type: ticketType,
+      items: printItems
+    });
     setIsKOTOpen(true);
 
-    // Clear active cart & reset pending ID
+    // Clear active cart & reset pending states
     setCartItems([]);
     setCustomerName('');
     setTableNumber('');
     setActivePendingId(null);
+    setOriginalItemsForKOT([]);
   };
 
   // Pending Orders Actions
@@ -180,6 +209,7 @@ export default function App() {
     setCustomerName(pendingOrder.customerName || '');
     setTableNumber(pendingOrder.tableNumber || '');
     setActivePendingId(pendingOrder.id);
+    setOriginalItemsForKOT([]);
     setActiveTab('pos');
   };
 
@@ -189,6 +219,7 @@ export default function App() {
     setCustomerName(pendingOrder.customerName || '');
     setTableNumber(pendingOrder.tableNumber || '');
     setActivePendingId(pendingOrder.id);
+    setOriginalItemsForKOT(pendingOrder.items);
 
     // Remove old pending record so updated items can be re-sent or settled
     const updatedPendingList = deletePendingOrder(pendingOrder.id);
@@ -197,9 +228,56 @@ export default function App() {
   };
 
   const handleCancelPendingOrder = (pendingOrderId) => {
-    if (window.confirm('Cancel and remove this kitchen pending order?')) {
+    const targetOrder = pendingOrders.find(o => o.id === pendingOrderId);
+    if (!targetOrder) return;
+
+    if (window.confirm(`Cancel full kitchen pending order ${targetOrder.kotNumber}? A Cancellation Ticket will be printed.`)) {
+      // Print Full Cancel Ticket
+      setKotTicket({
+        type: 'CANCEL_ORDER',
+        kotNumber: targetOrder.kotNumber || targetOrder.id,
+        orderMode: targetOrder.orderMode || 'Dine-In',
+        customerName: targetOrder.customerName,
+        tableNumber: targetOrder.tableNumber,
+        items: targetOrder.items,
+        createdAt: new Date().toISOString()
+      });
+      setIsKOTOpen(true);
+
+      // Remove from pending queue
       const updatedPendingList = deletePendingOrder(pendingOrderId);
       setPendingOrders(updatedPendingList);
+    }
+  };
+
+  const handleCancelPendingItem = (pendingOrderId, itemIndex) => {
+    const targetOrder = pendingOrders.find(o => o.id === pendingOrderId);
+    if (!targetOrder || !targetOrder.items[itemIndex]) return;
+
+    const itemToCancel = targetOrder.items[itemIndex];
+    if (window.confirm(`Cancel 1x "${itemToCancel.name}" from ${targetOrder.kotNumber}? An Item Cancellation Ticket will be printed.`)) {
+      // Print Single Item Cancel Ticket
+      setKotTicket({
+        type: 'CANCEL_ITEM',
+        kotNumber: targetOrder.kotNumber || targetOrder.id,
+        orderMode: targetOrder.orderMode || 'Dine-In',
+        customerName: targetOrder.customerName,
+        tableNumber: targetOrder.tableNumber,
+        items: [itemToCancel],
+        createdAt: new Date().toISOString()
+      });
+      setIsKOTOpen(true);
+
+      const remainingItems = targetOrder.items.filter((_, idx) => idx !== itemIndex);
+      if (remainingItems.length > 0) {
+        // Update order in DB with remaining items
+        const updatedList = savePendingOrder({ ...targetOrder, items: remainingItems });
+        setPendingOrders(updatedList);
+      } else {
+        // No items left, purge order
+        const updatedList = deletePendingOrder(pendingOrderId);
+        setPendingOrders(updatedList);
+      }
     }
   };
 
@@ -393,6 +471,7 @@ export default function App() {
           onSettleOrder={handleSettlePendingOrder}
           onModifyOrder={handleModifyPendingOrder}
           onCancelOrder={handleCancelPendingOrder}
+          onCancelItem={handleCancelPendingItem}
         />
       )}
 

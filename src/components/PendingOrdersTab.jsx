@@ -1,11 +1,12 @@
 import React from 'react';
-import { ChefHat, Clock, CreditCard, Edit3, Trash2, Utensils, CheckCircle2, User, Hash } from 'lucide-react';
+import { ChefHat, Clock, CreditCard, Edit3, Trash2, Utensils, CheckCircle2, User, Hash, X } from 'lucide-react';
 
 export default function PendingOrdersTab({
   pendingOrders,
   onSettleOrder,
   onModifyOrder,
-  onCancelOrder
+  onCancelOrder,
+  onCancelItem
 }) {
   return (
     <div className="admin-layout">
@@ -41,7 +42,7 @@ export default function PendingOrdersTab({
           </p>
         </div>
       ) : (
-        <div className="admin-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))' }}>
+        <div className="admin-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))' }}>
           {pendingOrders.map((order) => {
             const subtotal = order.items.reduce((acc, item) => acc + item.price * item.quantity, 0);
 
@@ -86,15 +87,28 @@ export default function PendingOrdersTab({
                     )}
                   </div>
 
-                  {/* Items List */}
+                  {/* Items List with Individual Item Cancel Action */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', margin: '12px 0' }}>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
-                      Items ({order.items.reduce((a, b) => a + b.quantity, 0)})
+                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Items ({order.items.reduce((a, b) => a + b.quantity, 0)})</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Click ✖ to cancel single item</span>
                     </div>
 
                     {order.items.map((item, idx) => (
-                      <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem' }}>
-                        <div>
+                      <div
+                        key={idx}
+                        style={{
+                          display: 'flex',
+                          justify: 'space-between',
+                          alignItems: 'center',
+                          fontSize: '0.88rem',
+                          padding: '6px 8px',
+                          borderRadius: 'var(--radius-sm)',
+                          background: 'rgba(255, 255, 255, 0.02)',
+                          border: '1px solid rgba(255, 255, 255, 0.04)'
+                        }}
+                      >
+                        <div style={{ flex: 1, paddingRight: '8px' }}>
                           <strong style={{ color: 'var(--accent-amber)', marginRight: '6px' }}>{item.quantity}x</strong>
                           <span>{item.name}</span>
                           {item.notes && (
@@ -103,9 +117,30 @@ export default function PendingOrdersTab({
                             </div>
                           )}
                         </div>
-                        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                          ₹{item.price * item.quantity}
-                        </span>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                            ₹{item.price * item.quantity}
+                          </span>
+
+                          <button
+                            onClick={() => onCancelItem(order.id, idx)}
+                            title={`Cancel ${item.name} from kitchen order`}
+                            style={{
+                              background: 'rgba(244, 63, 94, 0.15)',
+                              color: 'var(--accent-rose)',
+                              border: '1px solid rgba(244, 63, 94, 0.3)',
+                              borderRadius: '4px',
+                              padding: '3px 6px',
+                              cursor: 'pointer',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justify: 'center'
+                            }}
+                          >
+                            <X size={13} />
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -145,7 +180,7 @@ export default function PendingOrdersTab({
                       className="nav-tab-btn"
                       onClick={() => onCancelOrder(order.id)}
                       style={{ padding: '10px', color: 'var(--accent-rose)', border: '1px solid rgba(244, 63, 94, 0.3)', background: 'rgba(244, 63, 94, 0.1)', justifyContent: 'center' }}
-                      title="Cancel Order"
+                      title="Cancel Entire Pending Order & Print Cancel Ticket"
                     >
                       <Trash2 size={15} />
                     </button>
