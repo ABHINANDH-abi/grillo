@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Trash2, Plus, Minus, CreditCard, User, Hash } from 'lucide-react';
+import { ShoppingCart, Trash2, Plus, Minus, CreditCard, User, Hash, ChefHat } from 'lucide-react';
 
 export default function AtomicCart({
   cartItems,
@@ -13,15 +13,17 @@ export default function AtomicCart({
   setCustomerName,
   tableNumber,
   setTableNumber,
-  onCheckout
+  onCheckout,
+  onSendToKitchen,
+  isShiftOpen,
+  onOpenShiftModal
 }) {
   const [discountPercent, setDiscountPercent] = useState(0);
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const taxRate = 0.05; // 5% GST
-  const tax = subtotal * taxRate;
+  const tax = 0;
   const discount = (subtotal * discountPercent) / 100;
-  const totalAmount = Math.max(0, subtotal + tax - discount);
+  const totalAmount = Math.max(0, subtotal - discount);
 
   return (
     <div className="cart-sidebar">
@@ -131,10 +133,6 @@ export default function AtomicCart({
           <span>Subtotal</span>
           <span style={{ fontFamily: 'var(--font-mono)' }}>₹{subtotal.toFixed(2)}</span>
         </div>
-        <div className="summary-row">
-          <span>GST (5%)</span>
-          <span style={{ fontFamily: 'var(--font-mono)' }}>₹{tax.toFixed(2)}</span>
-        </div>
         {discount > 0 && (
           <div className="summary-row" style={{ color: 'var(--status-success)' }}>
             <span>Discount ({discountPercent}%)</span>
@@ -144,17 +142,45 @@ export default function AtomicCart({
 
         <div className="summary-row total">
           <span>Total Payable</span>
-          <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-gold)' }}>₹{totalAmount.toFixed(2)}</span>
+          <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-indigo)' }}>₹{totalAmount.toFixed(2)}</span>
         </div>
 
-        <button
-          className="checkout-btn"
-          disabled={cartItems.length === 0}
-          onClick={() => onCheckout({ subtotal, tax, discount, totalAmount })}
-        >
-          <CreditCard size={20} />
-          <span>PAY ₹{totalAmount.toFixed(2)}</span>
-        </button>
+        {!isShiftOpen ? (
+          <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ padding: '10px 12px', background: 'rgba(245, 158, 11, 0.15)', color: 'var(--accent-amber)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: 'var(--radius-sm)', fontSize: '0.8rem', textAlign: 'center', fontWeight: 600 }}>
+              ⚠️ Shift is Closed! Please open shift to start billing.
+            </div>
+            <button
+              className="checkout-btn"
+              style={{ background: 'var(--grad-amber)', boxShadow: '0 0 20px rgba(245, 158, 11, 0.4)' }}
+              onClick={onOpenShiftModal}
+            >
+              <span>OPEN SHIFT TERMINAL</span>
+            </button>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+            <button
+              className="checkout-btn"
+              disabled={cartItems.length === 0}
+              onClick={() => onSendToKitchen()}
+              style={{ flex: 1, background: 'var(--grad-amber)', boxShadow: '0 0 20px rgba(245, 158, 11, 0.35)', fontSize: '0.92rem', padding: '14px 10px' }}
+            >
+              <ChefHat size={18} />
+              <span>SEND TO KITCHEN</span>
+            </button>
+
+            <button
+              className="checkout-btn"
+              disabled={cartItems.length === 0}
+              onClick={() => onCheckout({ subtotal, tax, discount, totalAmount })}
+              style={{ flex: 1, padding: '14px 10px', fontSize: '0.92rem' }}
+            >
+              <CreditCard size={18} />
+              <span>SETTLE & PAY</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

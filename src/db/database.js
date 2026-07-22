@@ -4,14 +4,19 @@ const DB_KEYS = {
   PRODUCTS: 'shawarma_pos_products',
   ORDERS: 'shawarma_pos_orders',
   LOGS: 'shawarma_pos_logs',
-  ZTNA: 'shawarma_pos_ztna_status'
+  ZTNA: 'shawarma_pos_ztna_status',
+  PRINTER: 'shawarma_pos_printer_config',
+  SHIFT: 'shawarma_pos_current_shift',
+  USER: 'shawarma_pos_auth_user',
+  KOT_COUNTER: 'shawarma_pos_kot_counter',
+  PENDING_ORDERS: 'shawarma_pos_pending_orders'
 };
 
 // Initial state setup
 export function initDB() {
-  if (!localStorage.getItem(DB_KEYS.PRODUCTS)) {
-    localStorage.setItem(DB_KEYS.PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
-  }
+  // Always ensure official Grillo Resto Cafe menu catalog is active
+  localStorage.setItem(DB_KEYS.PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
+
   if (!localStorage.getItem(DB_KEYS.ORDERS)) {
     const seedOrders = [
       {
@@ -199,10 +204,37 @@ export function addLog(level, module, message) {
   localStorage.setItem(DB_KEYS.LOGS, JSON.stringify(logs));
 }
 
-// ZTNA operations
+// ZTNA & Printer operations
 export function getZTNAStatus() {
   initDB();
   return JSON.parse(localStorage.getItem(DB_KEYS.ZTNA) || '{}');
+}
+
+export function getPrinterConfig() {
+  initDB();
+  const defaultConfig = {
+    name: '80mm Network Thermal Printer',
+    type: 'IP', // 'IP' | 'USB'
+    ipAddress: '192.168.1.200',
+    port: '9100',
+    paperWidth: '80mm',
+    autoPrint: true,
+    status: 'ONLINE',
+    lastHandshake: new Date().toISOString()
+  };
+  return JSON.parse(localStorage.getItem(DB_KEYS.PRINTER) || JSON.stringify(defaultConfig));
+}
+
+export function savePrinterConfig(config) {
+  initDB();
+  const updated = {
+    ...getPrinterConfig(),
+    ...config,
+    lastHandshake: new Date().toISOString()
+  };
+  localStorage.setItem(DB_KEYS.PRINTER, JSON.stringify(updated));
+  addLog('INFO', 'PRINTER_CONFIG', `IP Network Thermal Printer reconfigured: ${updated.ipAddress}:${updated.port} (${updated.paperWidth}, Status: ${updated.status}).`);
+  return updated;
 }
 
 // Disaster Recovery & Backup Export
@@ -262,4 +294,184 @@ export function restoreDatabaseSnapshot(jsonString) {
   } catch (err) {
     return { success: false, message: 'JSON Parsing error: ' + err.message };
   }
+}
+
+// Authentication Operations
+export function getAuthUser() {
+  initDB();
+  return JSON.parse(localStorage.getItem(DB_KEYS.USER) || 'null');
+}
+
+export function loginAdmin(username, password) {
+  initDB();
+  if (username.toLowerCase() === 'admin' && (password === 'admin' || password === '1234')) {
+    const user = {
+      username: 'admin',
+      name: 'System Admin',
+      role: 'Administrator',
+      loggedInAt: new Date().toISOString()
+    };
+    localStorage.setItem(DB_KEYS.USER, JSON.stringify(user));
+    addLog('SECURITY', 'AUTH_LOGIN', `Admin user "${user.username}" authenticated successfully.`);
+    return { success: true, user };
+  }
+  return { success: false, message: 'Invalid Admin username or password.' };
+}
+
+export function logoutAdmin() {
+  initDB();
+  const current = getAuthUser();
+  localStorage.removeItem(DB_KEYS.USER);
+  if (current) {
+    addLog('SECURITY', 'AUTH_LOGOUT', `Admin user "${current.username}" logged out.`);
+  }
+}
+
+// Shift Management Operations (Open / Close Shift)
+export function getCurrentShift() {
+  initDB();
+  const defaultShift = {
+    isOpen: false,
+    shiftId: null,
+    openedAt: null,
+    openedBy: null,
+    openingFloat: 0,
+    closingSummary: null
+  };
+  return JSON.parse(localStorage.getItem(DB_KEYS.SHIFT) || JSON.stringify(defaultShift));
+}
+
+export function openShift({ openingFloat, openedBy }) {
+  initDB();
+  const shiftId = `SFT-${Math.floor(1000 + Math.random() * 9000)}`;
+  const openedAt = new Date().toISOString();
+
+  const newShift = {
+    isOpen: true,
+    shiftId,
+    openedAt,
+    openedBy: openedBy || 'admin',
+    openingFloat: Number(openingFloat) || 0,
+    closingSummary: null
+  };
+
+  localStorage.setItem(DB_KEYS.SHIFT, JSON.stringify(newShift));
+  addLog('INFO', 'SHIFT_ENGINE', `Shift #${shiftId} OPENED by ${newShift.openedBy} with opening cash float ₹${newShift.openingFloat}.`);
+  return newShift;
+}
+
+export function closeShift({ closingCashCounted, closedBy }) {
+  initDB();
+  const shift = getCurrentShift();
+  if (!shift.isOpen) {
+    return { success: false, message: 'No active shift is open.' };
+  }
+
+  const closedAt = new Date().toISOString();
+  const allOrders = getOrders();
+
+  // Filter orders billed strictly during this open shift
+  const shiftOrders = allOrders.filter(o => new Date(o.createdAt) >= new Date(shift.openedAt));
+
+  const totalGrossSales = shiftOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+  const totalSubtotal = shiftOrders.reduce((sum, o) => sum + (o.subtotal || 0), 0);
+  const totalTax = shiftOrders.reduce((sum, o) => sum + (o.tax || 0), 0);
+  const totalDiscounts = shiftOrders.reduce((sum, o) => sum + (o.discount || 0), 0);
+
+  const cashSales = shiftOrders.filter(o => o.paymentMethod === 'Cash').reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+  const upiSales = shiftOrders.filter(o => o.paymentMethod === 'UPI').reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+  const cardSales = shiftOrders.filter(o => o.paymentMethod === 'Card').reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+
+  const expectedCashInDrawer = shift.openingFloat + cashSales;
+  const actualCashCounted = Number(closingCashCounted) || 0;
+  const cashVariance = actualCashCounted - expectedCashInDrawer;
+
+  const closingSummary = {
+    shiftId: shift.shiftId,
+    openedAt: shift.openedAt,
+    closedAt,
+    openedBy: shift.openedBy,
+    closedBy: closedBy || 'admin',
+    openingFloat: shift.openingFloat,
+    totalOrdersCount: shiftOrders.length,
+    totalSubtotal,
+    totalTax,
+    totalDiscounts,
+    totalGrossSales,
+    cashSales,
+    upiSales,
+    cardSales,
+    expectedCashInDrawer,
+    actualCashCounted,
+    cashVariance,
+    shiftOrders
+  };
+
+  const updatedShift = {
+    isOpen: false,
+    shiftId: shift.shiftId,
+    openedAt: shift.openedAt,
+    closedAt,
+    openedBy: shift.openedBy,
+    openingFloat: shift.openingFloat,
+    closingSummary
+  };
+
+  localStorage.setItem(DB_KEYS.SHIFT, JSON.stringify(updatedShift));
+  addLog('WARN', 'SHIFT_ENGINE', `Shift #${shift.shiftId} CLOSED. Total Gross: ₹${totalGrossSales}, Cash Variance: ₹${cashVariance}. Day-End Z-Report generated.`);
+
+  return { success: true, closingSummary, shift: updatedShift };
+}
+
+// KOT Counter & Pending Orders operations
+export function getNextKOTNumber() {
+  initDB();
+  const current = Number(localStorage.getItem(DB_KEYS.KOT_COUNTER) || 100);
+  const next = current + 1;
+  localStorage.setItem(DB_KEYS.KOT_COUNTER, next.toString());
+  addLog('INFO', 'KOT_DISPATCH', `KOT Ticket #${next} generated for kitchen preparation.`);
+  return `KOT-${next}`;
+}
+
+export function getPendingOrders() {
+  initDB();
+  return JSON.parse(localStorage.getItem(DB_KEYS.PENDING_ORDERS) || '[]');
+}
+
+export function savePendingOrder(pendingData) {
+  initDB();
+  const currentList = getPendingOrders();
+  const existingIdx = currentList.findIndex(o => o.id === pendingData.id);
+
+  let updatedList;
+  if (existingIdx >= 0) {
+    updatedList = [...currentList];
+    updatedList[existingIdx] = {
+      ...updatedList[existingIdx],
+      ...pendingData,
+      updatedAt: new Date().toISOString()
+    };
+    addLog('INFO', 'KITCHEN_QUEUE', `Pending Order #${pendingData.kotNumber || pendingData.id} modified & updated.`);
+  } else {
+    const newPending = {
+      id: pendingData.id || `PND-${Math.floor(1000 + Math.random() * 9000)}`,
+      status: 'PREPARING',
+      createdAt: new Date().toISOString(),
+      ...pendingData
+    };
+    updatedList = [newPending, ...currentList];
+    addLog('INFO', 'KITCHEN_QUEUE', `New Pending Order #${newPending.kotNumber} sent to kitchen queue.`);
+  }
+
+  localStorage.setItem(DB_KEYS.PENDING_ORDERS, JSON.stringify(updatedList));
+  return updatedList;
+}
+
+export function deletePendingOrder(orderId) {
+  initDB();
+  const currentList = getPendingOrders();
+  const updatedList = currentList.filter(o => o.id !== orderId);
+  localStorage.setItem(DB_KEYS.PENDING_ORDERS, JSON.stringify(updatedList));
+  addLog('INFO', 'KITCHEN_QUEUE', `Pending Order #${orderId} cleared from queue.`);
+  return updatedList;
 }

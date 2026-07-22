@@ -9,7 +9,7 @@ export default function MenuGrid({ products, onAddToCart, onOpenAddProduct, onDe
   const filteredProducts = products.filter(product => {
     const matchesCategory = activeCategory === 'all' || product.category === activeCategory;
     const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          product.description.toLowerCase().includes(searchQuery.toLowerCase());
+                          (product.description && product.description.toLowerCase().includes(searchQuery.toLowerCase()));
     return matchesCategory && matchesSearch;
   });
 
@@ -32,7 +32,7 @@ export default function MenuGrid({ products, onAddToCart, onOpenAddProduct, onDe
           <input
             type="text"
             className="search-input"
-            placeholder="Search Shawarma wraps, platters, dips, cold drinks..."
+            placeholder="Search Kuboos roll, Rumali, Al Faham, Chicken Pollichath..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -63,18 +63,27 @@ export default function MenuGrid({ products, onAddToCart, onOpenAddProduct, onDe
         ))}
       </div>
 
-      {/* Product Cards Grid */}
-      <div className="products-grid">
+      {/* Product Cards Grid - Clean Touch Cards (No Images) */}
+      <div className="products-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
         {filteredProducts.map(product => (
           <div
             key={product.id}
             className={`product-card ${!product.inStock ? 'out-of-stock' : ''}`}
             onClick={() => product.inStock && onAddToCart(product)}
+            style={{ minHeight: '160px', padding: '16px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative' }}
           >
-            <div className="product-img-wrapper">
-              <img src={product.image} alt={product.name} className="product-img" />
-              {product.badge && <span className="product-badge">{product.badge}</span>}
-              
+            {/* Header: Badge & Delete Button */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+              {product.badge ? (
+                <span className="product-badge" style={{ position: 'static', background: 'rgba(99, 102, 241, 0.15)', color: '#a5b4fc', border: '1px solid rgba(99, 102, 241, 0.3)' }}>
+                  {product.badge}
+                </span>
+              ) : (
+                <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>
+                  {product.category}
+                </span>
+              )}
+
               {/* Quick Delete Product Button */}
               {onDeleteProduct && (
                 <button
@@ -86,47 +95,51 @@ export default function MenuGrid({ products, onAddToCart, onOpenAddProduct, onDe
                   }}
                   title="Delete Item"
                   style={{
-                    position: 'absolute',
-                    top: '10px',
-                    left: '10px',
-                    background: 'rgba(239, 68, 68, 0.85)',
-                    backdropFilter: 'blur(4px)',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: '50%',
-                    width: '30px',
-                    height: '30px',
+                    background: 'rgba(239, 68, 68, 0.15)',
+                    color: 'var(--accent-rose)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    borderRadius: '8px',
+                    width: '28px',
+                    height: '28px',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     cursor: 'pointer',
-                    boxShadow: '0 2px 6px rgba(0,0,0,0.4)'
+                    transition: 'all 0.2s ease'
                   }}
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={13} />
                 </button>
               )}
             </div>
 
-            <div className="product-content">
-              <div>
-                <h3 className="product-title">{product.name}</h3>
-                <p className="product-desc">{product.description}</p>
-              </div>
+            {/* Product Title & Description */}
+            <div style={{ margin: '10px 0 14px 0' }}>
+              <h3 className="product-title" style={{ fontSize: '1.05rem', fontWeight: 800, lineHeight: 1.3, color: 'var(--text-primary)' }}>
+                {product.name}
+              </h3>
+              {product.description && (
+                <p className="product-desc" style={{ marginTop: '4px', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  {product.description}
+                </p>
+              )}
+            </div>
 
-              <div className="product-footer">
-                <span className="product-price">₹{product.price}</span>
-                <button
-                  className="add-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (product.inStock) onAddToCart(product);
-                  }}
-                >
-                  <Plus size={16} />
-                  <span>ADD</span>
-                </button>
-              </div>
+            {/* Footer: Price & Add Button */}
+            <div className="product-footer" style={{ borderTop: '1px solid var(--border-color)', paddingTop: '12px', marginTop: 'auto' }}>
+              <span className="product-price" style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent-indigo)', fontFamily: 'var(--font-mono)' }}>
+                ₹{product.price}
+              </span>
+              <button
+                className="add-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (product.inStock) onAddToCart(product);
+                }}
+              >
+                <Plus size={16} />
+                <span>ADD</span>
+              </button>
             </div>
           </div>
         ))}

@@ -185,17 +185,7 @@ export default function SalesReportTab({ orders, onDeleteOrder }) {
 
         <div className="admin-card" style={{ gap: '6px' }}>
           <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <TrendingUp size={16} style={{ color: 'var(--status-info)' }} /> GST Tax Collected (5%)
-          </span>
-          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--status-info)', fontFamily: 'var(--font-mono)' }}>
-            ₹{totalTaxCollected.toFixed(2)}
-          </div>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Calculated dynamically</span>
-        </div>
-
-        <div className="admin-card" style={{ gap: '6px' }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <PieChart size={16} style={{ color: 'var(--status-success)' }} /> Payment Channel Mix
+            <PieChart size={16} style={{ color: 'var(--accent-emerald)' }} /> Payment Channel Mix
           </span>
           <div style={{ fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: '2px', fontFamily: 'var(--font-mono)' }}>
             <div>Cash: ₹{paymentStats.Cash.toFixed(0)}</div>
@@ -220,12 +210,12 @@ export default function SalesReportTab({ orders, onDeleteOrder }) {
           <div style={{ height: '240px', padding: '20px 10px 10px 10px', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-around', gap: '16px', background: 'var(--bg-primary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', position: 'relative' }}>
             {monthlyChartData.map((item, idx) => {
               const heightPercent = maxChartRevenue > 0 && item.revenue > 0
-                ? Math.max(8, (item.revenue / maxChartRevenue) * 100)
-                : 4;
+                ? Math.max(10, (item.revenue / maxChartRevenue) * 100)
+                : 5;
 
               return (
                 <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', height: '100%', justifyContent: 'flex-end' }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: item.revenue > 0 ? 'var(--accent-gold)' : 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 700, fontFamily: 'var(--font-mono)', color: item.revenue > 0 ? '#a5b4fc' : 'var(--text-muted)' }}>
                     ₹{item.revenue.toFixed(0)}
                   </span>
 
@@ -233,20 +223,20 @@ export default function SalesReportTab({ orders, onDeleteOrder }) {
                   <div
                     style={{
                       width: '100%',
-                      maxWidth: '50px',
+                      maxWidth: '52px',
                       height: `${heightPercent}%`,
                       background: item.revenue > 0
                         ? item.active
-                          ? 'linear-gradient(180deg, #f59e0b, #d97706)'
-                          : 'linear-gradient(180deg, #3b82f6, #1e3a8a)'
-                        : 'rgba(255,255,255,0.05)',
-                      borderRadius: '6px 6px 0 0',
-                      boxShadow: item.revenue > 0 && item.active ? '0 0 15px rgba(245, 158, 11, 0.4)' : 'none',
+                          ? 'linear-gradient(180deg, #6366f1 0%, #8b5cf6 100%)'
+                          : 'linear-gradient(180deg, #38bdf8 0%, #1e40af 100%)'
+                        : 'rgba(255,255,255,0.04)',
+                      borderRadius: '8px 8px 0 0',
+                      boxShadow: item.revenue > 0 && item.active ? '0 0 20px rgba(99, 102, 241, 0.5)' : 'none',
                       transition: 'height 0.4s ease'
                     }}
                   />
 
-                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: item.active ? 'var(--accent-gold)' : 'var(--text-muted)' }}>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 600, color: item.active ? 'var(--text-primary)' : 'var(--text-muted)' }}>
                     {item.label}
                   </span>
                 </div>
@@ -351,15 +341,13 @@ export default function SalesReportTab({ orders, onDeleteOrder }) {
                 <th style={{ padding: '12px' }}>Mode</th>
                 <th style={{ padding: '12px' }}>Channel</th>
                 <th style={{ padding: '12px', textAlign: 'right' }}>Subtotal</th>
-                <th style={{ padding: '12px', textAlign: 'right' }}>GST (5%)</th>
                 <th style={{ padding: '12px', textAlign: 'right' }}>Net Total</th>
-                <th style={{ padding: '12px', textAlign: 'center' }}>Action</th>
               </tr>
             </thead>
             <tbody>
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
                     No order transactions recorded for this filter. Place an order in POS Billing to see live records here!
                   </td>
                 </tr>
@@ -383,38 +371,8 @@ export default function SalesReportTab({ orders, onDeleteOrder }) {
                     <td style={{ padding: '12px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                       ₹{order.subtotal?.toFixed(2)}
                     </td>
-                    <td style={{ padding: '12px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
-                      ₹{order.tax?.toFixed(2)}
-                    </td>
-                    <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: 'var(--accent-gold)' }}>
+                    <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: 'var(--accent-indigo)' }}>
                       ₹{order.totalAmount?.toFixed(2)}
-                    </td>
-                    <td style={{ padding: '12px', textAlign: 'center' }}>
-                      {onDeleteOrder && (
-                        <button
-                          onClick={() => {
-                            if (window.confirm(`Delete Order #${order.orderNumber} (₹${order.totalAmount})?`)) {
-                              onDeleteOrder(order.id);
-                            }
-                          }}
-                          title="Delete Order Record"
-                          style={{
-                            padding: '4px 8px',
-                            background: 'rgba(239, 68, 68, 0.15)',
-                            color: 'var(--status-danger)',
-                            border: '1px solid rgba(239, 68, 68, 0.3)',
-                            borderRadius: 'var(--radius-sm)',
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            fontSize: '0.75rem'
-                          }}
-                        >
-                          <Trash2 size={13} />
-                          <span>Delete</span>
-                        </button>
-                      )}
                     </td>
                   </tr>
                 ))

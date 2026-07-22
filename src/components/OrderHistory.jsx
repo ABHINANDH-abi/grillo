@@ -132,40 +132,15 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                     <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: 'var(--accent-gold)' }}>
                       ₹{order.totalAmount.toFixed(2)}
                     </td>
-                    <td style={{ padding: '12px', textAlign: 'center', display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                    <td style={{ padding: '12px', textAlign: 'center' }}>
                       <button
                         className="add-btn"
-                        style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                        style={{ padding: '4px 12px', fontSize: '0.75rem', margin: '0 auto' }}
                         onClick={() => onSelectOrderToReprint(order)}
                       >
                         <Printer size={14} />
-                        <span>Receipt</span>
+                        <span>Reprint Receipt</span>
                       </button>
-
-                      {onDeleteOrder && (
-                        <button
-                          onClick={() => {
-                            if (window.confirm(`Delete Order #${order.orderNumber} (₹${order.totalAmount})?`)) {
-                              onDeleteOrder(order.id);
-                            }
-                          }}
-                          style={{
-                            padding: '4px 8px',
-                            background: 'rgba(239, 68, 68, 0.15)',
-                            color: 'var(--status-danger)',
-                            border: '1px solid rgba(239, 68, 68, 0.3)',
-                            borderRadius: 'var(--radius-sm)',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '4px',
-                            fontSize: '0.75rem'
-                          }}
-                        >
-                          <Trash2 size={13} />
-                          <span>Delete</span>
-                        </button>
-                      )}
                     </td>
                   </tr>
                 ))

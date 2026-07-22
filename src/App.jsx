@@ -7,25 +7,50 @@ import AddProductModal from './components/AddProductModal';
 import OrderHistory from './components/OrderHistory';
 import SalesReportTab from './components/SalesReportTab';
 import AdminDebugPanel from './components/AdminDebugPanel';
-import { getProducts, getOrders, saveOrder, addProduct, deleteProduct, deleteOrder, initDB } from './db/database';
-import { Utensils, History, ShieldCheck, ShoppingCart, Flame, Plus, BarChart3 } from 'lucide-react';
+import LoginModal from './components/LoginModal';
+import ShiftModal from './components/ShiftModal';
+import DayEndReceiptModal from './components/DayEndReceiptModal';
+import KOTReceiptModal from './components/KOTReceiptModal';
+import PendingOrdersTab from './components/PendingOrdersTab';
+
+import {
+  getProducts, getOrders, saveOrder, addProduct, deleteProduct, deleteOrder, initDB,
+  getAuthUser, logoutAdmin, getCurrentShift, getNextKOTNumber,
+  getPendingOrders, savePendingOrder, deletePendingOrder
+} from './db/database';
+import { Utensils, History, ShieldCheck, Flame, Plus, BarChart3, PlayCircle, StopCircle, LogOut, UserCheck, ChefHat, Clock } from 'lucide-react';
 import './index.css';
 import './print.css';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('pos'); // 'pos' | 'history' | 'sales' | 'admin'
+  const [activeTab, setActiveTab] = useState('pos'); // 'pos' | 'pending' | 'history' | 'sales' | 'admin'
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [pendingOrders, setPendingOrders] = useState([]);
+
+  // Auth & Shift States
+  const [authUser, setAuthUser] = useState(null);
+  const [shift, setShift] = useState({ isOpen: false });
 
   // Cart state
   const [cartItems, setCartItems] = useState([]);
   const [orderMode, setOrderMode] = useState('Dine-In'); // 'Dine-In' | 'Takeaway' | 'Delivery'
   const [customerName, setCustomerName] = useState('');
   const [tableNumber, setTableNumber] = useState('');
+  const [activePendingId, setActivePendingId] = useState(null);
 
   // Modals state
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [isAddProductOpen, setIsAddProductOpen] = useState(false);
+  const [isShiftModalOpen, setIsShiftModalOpen] = useState(false);
+  const [shiftModalMode, setShiftModalMode] = useState('OPEN'); // 'OPEN' | 'CLOSE'
+  const [zReportSummary, setZReportSummary] = useState(null);
+  const [isZReportOpen, setIsZReportOpen] = useState(false);
+
+  // KOT Ticket state
+  const [kotTicket, setKotTicket] = useState(null);
+  const [isKOTOpen, setIsKOTOpen] = useState(false);
+
   const [checkoutTotals, setCheckoutTotals] = useState({ subtotal: 0, tax: 0, discount: 0, totalAmount: 0 });
   const [currentOrderForReceipt, setCurrentOrderForReceipt] = useState(null);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
@@ -34,7 +59,33 @@ export default function App() {
     initDB();
     setProducts(getProducts());
     setOrders(getOrders());
+    setPendingOrders(getPendingOrders());
+    setAuthUser(getAuthUser());
+    setShift(getCurrentShift());
   }, []);
+
+  const handleLoginSuccess = (user) => {
+    setAuthUser(user);
+  };
+
+  const handleLogout = () => {
+    logoutAdmin();
+    setAuthUser(null);
+  };
+
+  const handleOpenShiftModal = (mode) => {
+    setShiftModalMode(mode);
+    setIsShiftModalOpen(true);
+  };
+
+  const handleShiftUpdated = (updatedShift) => {
+    setShift(updatedShift);
+  };
+
+  const handleTriggerZReport = (summary) => {
+    setZReportSummary(summary);
+    setIsZReportOpen(true);
+  };
 
   const handleAddNewProduct = (productData) => {
     const updatedProducts = addProduct(productData);
@@ -83,10 +134,81 @@ export default function App() {
 
   const handleClearCart = () => {
     setCartItems([]);
+    setActivePendingId(null);
+  };
+
+  // KOT Flow (Send to Kitchen & Save Pending Order)
+  const handleSendToKitchen = () => {
+    if (!shift.isOpen) {
+      alert('Shift is Closed! Please click "Open Shift" to start billing.');
+      return;
+    }
+    if (cartItems.length === 0) {
+      alert('Cart is empty. Please add items before sending to kitchen.');
+      return;
+    }
+
+    const kotNumber = getNextKOTNumber();
+    const pendingPayload = {
+      id: activePendingId || `PND-${Math.floor(1000 + Math.random() * 9000)}`,
+      kotNumber,
+      orderMode,
+      customerName,
+      tableNumber,
+      items: cartItems
+    };
+
+    // Save to pending orders queue in DB
+    const updatedPendingList = savePendingOrder(pendingPayload);
+    setPendingOrders(updatedPendingList);
+
+    // Open KOT Receipt modal for 80mm print
+    setKotTicket(pendingPayload);
+    setIsKOTOpen(true);
+
+    // Clear active cart & reset pending ID
+    setCartItems([]);
+    setCustomerName('');
+    setTableNumber('');
+    setActivePendingId(null);
+  };
+
+  // Pending Orders Actions
+  const handleSettlePendingOrder = (pendingOrder) => {
+    setCartItems(pendingOrder.items);
+    setOrderMode(pendingOrder.orderMode || 'Dine-In');
+    setCustomerName(pendingOrder.customerName || '');
+    setTableNumber(pendingOrder.tableNumber || '');
+    setActivePendingId(pendingOrder.id);
+    setActiveTab('pos');
+  };
+
+  const handleModifyPendingOrder = (pendingOrder) => {
+    setCartItems(pendingOrder.items);
+    setOrderMode(pendingOrder.orderMode || 'Dine-In');
+    setCustomerName(pendingOrder.customerName || '');
+    setTableNumber(pendingOrder.tableNumber || '');
+    setActivePendingId(pendingOrder.id);
+
+    // Remove old pending record so updated items can be re-sent or settled
+    const updatedPendingList = deletePendingOrder(pendingOrder.id);
+    setPendingOrders(updatedPendingList);
+    setActiveTab('pos');
+  };
+
+  const handleCancelPendingOrder = (pendingOrderId) => {
+    if (window.confirm('Cancel and remove this kitchen pending order?')) {
+      const updatedPendingList = deletePendingOrder(pendingOrderId);
+      setPendingOrders(updatedPendingList);
+    }
   };
 
   // Checkout Flow
   const handleOpenCheckout = (totals) => {
+    if (!shift.isOpen) {
+      alert('Shift is Closed! Please click "Open Shift" to start billing.');
+      return;
+    }
     setCheckoutTotals(totals);
     setIsPaymentOpen(true);
   };
@@ -109,6 +231,13 @@ export default function App() {
     const saved = saveOrder(orderData);
     setOrders(getOrders());
 
+    // If settling a pending order, remove it from Pending Orders Queue
+    if (activePendingId) {
+      const updatedPendingList = deletePendingOrder(activePendingId);
+      setPendingOrders(updatedPendingList);
+      setActivePendingId(null);
+    }
+
     // Reset cart
     setCartItems([]);
     setCustomerName('');
@@ -121,6 +250,9 @@ export default function App() {
 
   return (
     <div className="app-container">
+      {/* Login Screen Overlay if not authenticated */}
+      <LoginModal isOpen={!authUser} onLoginSuccess={handleLoginSuccess} />
+
       {/* App Header Navbar */}
       <header className="app-header no-print-interface">
         <div className="brand-logo">
@@ -141,6 +273,18 @@ export default function App() {
           >
             <Utensils size={18} />
             <span>POS Billing</span>
+          </button>
+
+          <button
+            className={`nav-tab-btn ${activeTab === 'pending' ? 'active' : ''}`}
+            onClick={() => setActiveTab('pending')}
+            style={{ position: 'relative' }}
+          >
+            <ChefHat size={18} />
+            <span>Pending Orders ({pendingOrders.length})</span>
+            {pendingOrders.length > 0 && (
+              <span className="dot-pulse" style={{ width: '6px', height: '6px', backgroundColor: 'var(--accent-amber)', boxShadow: '0 0 8px var(--accent-amber)' }} />
+            )}
           </button>
 
           <button
@@ -168,12 +312,49 @@ export default function App() {
           </button>
         </div>
 
-        {/* Status Indicators */}
+        {/* Header Status & Shift Control Pills */}
         <div className="header-status-pills">
-          <div className="status-indicator">
-            <span className="dot-pulse" />
-            <span>127.0.0.1 (ZTNA Mesh)</span>
-          </div>
+          {/* Shift Status Button */}
+          {shift.isOpen ? (
+            <button
+              className="nav-tab-btn"
+              onClick={() => handleOpenShiftModal('CLOSE')}
+              style={{ background: 'rgba(244, 63, 94, 0.15)', color: 'var(--accent-rose)', border: '1px solid rgba(244, 63, 94, 0.3)', fontWeight: 700 }}
+              title="Click to Close Day Shift & Print Z-Report"
+            >
+              <StopCircle size={16} />
+              <span>Close Shift ({shift.shiftId})</span>
+            </button>
+          ) : (
+            <button
+              className="nav-tab-btn"
+              onClick={() => handleOpenShiftModal('OPEN')}
+              style={{ background: 'rgba(245, 158, 11, 0.15)', color: 'var(--accent-amber)', border: '1px solid rgba(245, 158, 11, 0.3)', fontWeight: 700 }}
+              title="Click to Open Shift for Billing"
+            >
+              <PlayCircle size={16} />
+              <span>Open Shift</span>
+            </button>
+          )}
+
+          {/* User Account Info */}
+          {authUser && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span className="status-indicator" style={{ border: '1px solid rgba(99, 102, 241, 0.3)', background: 'rgba(99, 102, 241, 0.1)' }}>
+                <UserCheck size={14} style={{ color: 'var(--accent-indigo)' }} />
+                <span>Admin</span>
+              </span>
+
+              <button
+                className="nav-tab-btn"
+                onClick={handleLogout}
+                title="Logout Admin"
+                style={{ padding: '6px 10px', fontSize: '0.8rem' }}
+              >
+                <LogOut size={15} />
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
@@ -199,8 +380,20 @@ export default function App() {
             tableNumber={tableNumber}
             setTableNumber={setTableNumber}
             onCheckout={handleOpenCheckout}
+            onSendToKitchen={handleSendToKitchen}
+            isShiftOpen={shift.isOpen}
+            onOpenShiftModal={() => handleOpenShiftModal('OPEN')}
           />
         </div>
+      )}
+
+      {activeTab === 'pending' && (
+        <PendingOrdersTab
+          pendingOrders={pendingOrders}
+          onSettleOrder={handleSettlePendingOrder}
+          onModifyOrder={handleModifyPendingOrder}
+          onCancelOrder={handleCancelPendingOrder}
+        />
       )}
 
       {activeTab === 'history' && (
@@ -229,6 +422,29 @@ export default function App() {
         onAddProduct={handleAddNewProduct}
       />
 
+      {/* Kitchen Order Ticket (KOT) Modal & 80mm Thermal Print Engine */}
+      <KOTReceiptModal
+        isOpen={isKOTOpen}
+        onClose={() => setIsKOTOpen(false)}
+        kotTicket={kotTicket}
+      />
+
+      {/* Shift Management Modal (Open / Close Shift) */}
+      <ShiftModal
+        isOpen={isShiftModalOpen}
+        onClose={() => setIsShiftModalOpen(false)}
+        mode={shiftModalMode}
+        onShiftUpdated={handleShiftUpdated}
+        onTriggerZReport={handleTriggerZReport}
+      />
+
+      {/* Day-End Z-Report Thermal Receipt Modal (Without GSTIN) */}
+      <DayEndReceiptModal
+        isOpen={isZReportOpen}
+        onClose={() => setIsZReportOpen(false)}
+        summary={zReportSummary}
+      />
+
       {/* Payment Processing Modal */}
       <PaymentModal
         isOpen={isPaymentOpen}
@@ -237,7 +453,7 @@ export default function App() {
         onPaymentComplete={handlePaymentComplete}
       />
 
-      {/* Thermal 80mm Receipt Modal & Print Engine */}
+      {/* Thermal 80mm Receipt Modal & Print Engine (Without GSTIN) */}
       <ReceiptModal
         order={currentOrderForReceipt}
         isOpen={isReceiptOpen}

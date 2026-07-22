@@ -124,8 +124,8 @@ export default function AddProductModal({ isOpen, onClose, onAddProduct }) {
             </div>
           </div>
 
-          {/* Price, Tax Rate, Calories */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+          {/* Price & Calories */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
             <div>
               <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
                 Price (₹) *
@@ -138,20 +138,6 @@ export default function AddProductModal({ isOpen, onClose, onAddProduct }) {
                 onChange={handleChange}
                 style={{ width: '100%', padding: '10px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', color: 'var(--accent-gold)', fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.95rem', outline: 'none' }}
                 required
-              />
-            </div>
-
-            <div>
-              <label style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
-                GST Tax Rate (%)
-              </label>
-              <input
-                type="number"
-                name="taxPercent"
-                placeholder="5"
-                value={formData.taxPercent}
-                onChange={handleChange}
-                style={{ width: '100%', padding: '10px', background: 'var(--bg-primary)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)', color: '#fff', fontFamily: 'var(--font-mono)', fontSize: '0.9rem', outline: 'none' }}
               />
             </div>
 

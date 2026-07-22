@@ -37,7 +37,7 @@ export default function ReceiptModal({
                 100% Authentic Spit-Roasted Shawarma
               </div>
               <div style={{ fontSize: '0.75rem', color: '#475569' }}>
-                GSTIN: 07AAAAA0000A1Z5 | Ph: +91 98765 00000
+                Ph: +91 98765 00000
               </div>
             </div>
 
@@ -86,10 +86,6 @@ export default function ReceiptModal({
               <span>Subtotal:</span>
               <span>₹{Number(order.subtotal).toFixed(2)}</span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span>GST (5%):</span>
-              <span>₹{Number(order.tax).toFixed(2)}</span>
-            </div>
             {order.discount > 0 && (
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span>Discount:</span>
@@ -134,7 +130,6 @@ export default function ReceiptModal({
         <div className="thermal-header">
           <div className="thermal-title">GRILLO SHAWARMA SHOP</div>
           <div className="thermal-subtitle">100% Authentic Spit-Roasted Shawarma</div>
-          <div className="thermal-subtitle">GSTIN: 07AAAAA0000A1Z5</div>
         </div>
 
         <div className="receipt-divider" />
@@ -173,10 +168,6 @@ export default function ReceiptModal({
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           <span>Subtotal:</span>
           <span>₹{Number(order.subtotal).toFixed(2)}</span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span>GST (5%):</span>
-          <span>₹{Number(order.tax).toFixed(2)}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between' }} className="bold">
           <span>NET TOTAL:</span>
