@@ -82,7 +82,7 @@ export default function LoginModal({ isOpen, onLoginSuccess }) {
           </button>
 
           <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center', marginTop: '4px' }}>
-            Default Credentials: Username: <strong style={{ color: '#fff' }}>admin</strong> | Password: <strong style={{ color: '#fff' }}>admin</strong>
+            Admin Credentials: Username: <strong style={{ color: '#fff' }}>admin</strong> | Password: <strong style={{ color: '#fff' }}>admingrillo@5955</strong>
           </div>
         </form>
       </div>

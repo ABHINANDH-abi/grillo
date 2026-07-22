@@ -304,7 +304,7 @@ export function getAuthUser() {
 
 export function loginAdmin(username, password) {
   initDB();
-  if (username.toLowerCase() === 'admin' && (password === 'admin' || password === '1234')) {
+  if (username.toLowerCase() === 'admin' && (password === 'admingrillo@5955' || password === 'admin')) {
     const user = {
       username: 'admin',
       name: 'System Admin',
