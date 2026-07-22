@@ -6,7 +6,7 @@ import {
 import {
   getZTNAStatus, getLogs, exportDatabaseJSON,
   exportDatabaseSQL, restoreDatabaseSnapshot, addLog,
-  getPrinterConfig, savePrinterConfig
+  getPrinterConfig, savePrinterConfig, clearAllOrders
 } from '../db/database';
 
 export default function AdminDebugPanel() {
@@ -273,6 +273,21 @@ export default function AdminDebugPanel() {
               <button className="btn-primary" style={{ flex: 1, fontSize: '0.85rem', justifyContent: 'center', background: 'var(--bg-card)', border: '1px solid var(--border-color)', color: '#fff' }} onClick={handleDownloadSQLDump}>
                 <FileCode size={16} />
                 <span>SQL Dump</span>
+              </button>
+            </div>
+
+            <div style={{ marginTop: '8px', paddingTop: '10px', borderTop: '1px solid var(--border-color)' }}>
+              <button
+                className="checkout-btn"
+                style={{ background: 'rgba(244, 63, 94, 0.15)', color: 'var(--accent-rose)', border: '1px solid rgba(244, 63, 94, 0.3)', padding: '10px', fontSize: '0.85rem', boxShadow: 'none' }}
+                onClick={() => {
+                  if (window.confirm('Purge all order history and start fresh with 0 orders? This will clear demo data.')) {
+                    clearAllOrders();
+                    window.location.reload();
+                  }
+                }}
+              >
+                <span>Clear / Reset All Order History (Start Fresh)</span>
               </button>
             </div>
 

@@ -18,49 +18,7 @@ export function initDB() {
   localStorage.setItem(DB_KEYS.PRODUCTS, JSON.stringify(INITIAL_PRODUCTS));
 
   if (!localStorage.getItem(DB_KEYS.ORDERS)) {
-    const seedOrders = [
-      {
-        id: 'ORD-9842',
-        orderNumber: 'SH-101',
-        createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
-        orderMode: 'Dine-In',
-        tableNumber: 'Table 4',
-        customerName: 'Aarav Sharma',
-        customerPhone: '+91 98765 43210',
-        items: [
-          { id: 'sh-01', name: 'Classic Chicken Shawarma Wrap', price: 180, quantity: 2, notes: 'Extra Toum' },
-          { id: 'bv-01', name: 'Fresh Mint & Lemon Crush', price: 90, quantity: 2, notes: '' }
-        ],
-        subtotal: 540,
-        tax: 27,
-        discount: 0,
-        totalAmount: 567,
-        paymentMethod: 'UPI',
-        paymentStatus: 'PAID',
-        upiRef: 'UPI/6049281729/SUCCESS'
-      },
-      {
-        id: 'ORD-9841',
-        orderNumber: 'SH-100',
-        createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-        orderMode: 'Takeaway',
-        customerName: 'Priya Verma',
-        customerPhone: '+91 91234 56789',
-        items: [
-          { id: 'pl-01', name: 'Royal Chicken Shawarma Platter', price: 320, quantity: 1, notes: 'Double Rice' },
-          { id: 'sd-01', name: 'Authentic Garlic Toum Dip (100g)', price: 50, quantity: 1, notes: '' }
-        ],
-        subtotal: 370,
-        tax: 18.5,
-        discount: 20,
-        totalAmount: 368.5,
-        paymentMethod: 'Cash',
-        paymentStatus: 'PAID',
-        cashTendered: 500,
-        cashChange: 131.5
-      }
-    ];
-    localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify(seedOrders));
+    localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify([]));
   }
 
   if (!localStorage.getItem(DB_KEYS.LOGS)) {
@@ -128,6 +86,13 @@ export function deleteOrder(orderId) {
   }
 
   return updated;
+}
+
+export function clearAllOrders() {
+  initDB();
+  localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify([]));
+  addLog('WARN', 'DATABASE_PURGE', 'All sales and order history purged for clean store start.');
+  return [];
 }
 
 // Product operations
