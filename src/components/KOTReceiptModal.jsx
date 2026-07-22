@@ -27,7 +27,7 @@ export default function KOTReceiptModal({
             </button>
           </div>
 
-          <div className="modal-body" style={{ background: '#ffffff', color: '#000000', padding: '24px', fontFamily: 'var(--font-mono)', fontSize: '0.85rem' }}>
+          <div className="modal-body" style={{ background: '#ffffff', color: '#000000', padding: '24px', fontFamily: 'var(--font-mono)', fontSize: '0.85rem', overflowY: 'auto', flex: 1, maxHeight: 'calc(90vh - 130px)' }}>
             <div style={{ textAlign: 'center', marginBottom: '10px' }}>
               <h2 style={{ fontSize: '1.25rem', fontWeight: '800', textTransform: 'uppercase' }}>
                 *** KITCHEN ORDER TICKET (KOT) ***

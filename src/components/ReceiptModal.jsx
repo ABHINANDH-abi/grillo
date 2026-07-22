@@ -27,7 +27,7 @@ export default function ReceiptModal({
             </button>
           </div>
 
-          <div className="modal-body" style={{ background: '#f8fafc', color: '#0f1117', padding: '24px', fontFamily: 'var(--font-mono)', fontSize: '0.82rem' }}>
+          <div className="modal-body" style={{ background: '#f8fafc', color: '#0f1117', padding: '24px', fontFamily: 'var(--font-mono)', fontSize: '0.82rem', overflowY: 'auto', flex: 1, maxHeight: 'calc(90vh - 130px)' }}>
             {/* Thermal Receipt Visual Preview */}
             <div style={{ textAlignment: 'center', textAlign: 'center', marginBottom: '12px' }}>
               <h2 style={{ fontSize: '1.25rem', fontWeight: '800', letterSpacing: '-0.02em', textTransform: 'uppercase' }}>
