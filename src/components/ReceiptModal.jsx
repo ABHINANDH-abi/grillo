@@ -41,11 +41,6 @@ export default function ReceiptModal({
               <h2 style={{ fontSize: '1.15rem', fontWeight: '900', textTransform: 'uppercase', margin: '2px 0 0 0', letterSpacing: '0.5px' }}>
                 GRILLO RESTO CAFE
               </h2>
-              <div style={{ fontSize: '0.72rem', color: '#333333', lineHeight: '1.25', marginTop: '2px', fontWeight: '600' }}>
-                Opp. Water Metro, Seaport Airport Road,<br />
-                Chittethukara, Kakkanad, Ernakulam, Kerala, 682037<br />
-                Ph: 9074844801
-              </div>
             </div>
 
             <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
@@ -146,11 +141,6 @@ export default function ReceiptModal({
         <div className="thermal-header">
           <img src="/grillo-logo.svg" alt="Grillo Resto Cafe" className="thermal-logo" />
           <div className="thermal-title">GRILLO RESTO CAFE</div>
-          <div className="thermal-subtitle">
-            Opp. Water Metro, Seaport Airport Road,<br />
-            Chittethukara, Kakkanad, Ernakulam, Kerala, 682037<br />
-            Ph: 9074844801
-          </div>
         </div>
 
         <div className="receipt-divider" />
