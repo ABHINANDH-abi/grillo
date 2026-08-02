@@ -16,7 +16,7 @@ export default function ReceiptModal({
   const orderDate = new Date(order.createdAt || Date.now());
   const formattedDate = `${String(orderDate.getDate()).padStart(2, '0')}/${String(orderDate.getMonth() + 1).padStart(2, '0')}/${String(orderDate.getFullYear()).slice(-2)} ${String(orderDate.getHours()).padStart(2, '0')}:${String(orderDate.getMinutes()).padStart(2, '0')}`;
 
-  const tokenNumber = order.tokenNumber || order.orderNumber || '101';
+  const tokenNumber = order.tokenNumber || (order.kotNumber ? String(order.kotNumber).replace('KOT-', '') : '215');
   const cashierName = order.cashier || 'biller';
 
   return (
@@ -38,22 +38,30 @@ export default function ReceiptModal({
             {/* Header & Logo */}
             <div style={{ textAlign: 'center', marginBottom: '8px' }}>
               <img src="/grillo-logo.svg" alt="Grillo Resto Cafe" style={{ height: '55px', margin: '0 auto 4px auto', display: 'block' }} />
-              <h2 style={{ fontSize: '1.15rem', fontWeight: '900', textTransform: 'uppercase', margin: '2px 0 0 0', letterSpacing: '0.5px' }}>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: '900', textTransform: 'uppercase', margin: '2px 0 0 0', letterSpacing: '0.5px' }}>
                 GRILLO RESTO CAFE
               </h2>
+              <div style={{ fontSize: '0.72rem', fontWeight: 'bold', color: '#555', marginTop: '1px' }}>
+                SINCE 2015
+              </div>
+              <div style={{ fontSize: '0.72rem', color: '#222222', lineHeight: '1.3', marginTop: '3px', fontWeight: '600' }}>
+                Seaport - Airport Rd, Thrikkakara,<br />
+                Kalamassery, Ernakulam, Kochi, Kerala 682021<br />
+                Ph: +91 62355 77779
+              </div>
             </div>
 
             <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
 
             {/* Customer Name */}
-            <div style={{ fontSize: '0.82rem', fontWeight: 'bold' }}>
+            <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
               Name: <span style={{ fontWeight: 'normal' }}>{order.customerName || ''}</span>
             </div>
 
             <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
 
             {/* Details Grid */}
-            <div style={{ fontSize: '0.78rem', lineHeight: '1.4', fontWeight: '600' }}>
+            <div style={{ fontSize: '0.8rem', lineHeight: '1.45', fontWeight: '600' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                 <span>Date: {formattedDate}</span>
                 <span><strong>{order.orderMode}</strong>{order.tableNumber ? `: ${order.tableNumber}` : ''}</span>
@@ -62,7 +70,7 @@ export default function ReceiptModal({
                 <span>Cashier: {cashierName}</span>
                 <span>Bill No.: {order.orderNumber}</span>
               </div>
-              <div style={{ fontSize: '0.9rem', fontWeight: '900', marginTop: '2px' }}>
+              <div style={{ fontSize: '0.95rem', fontWeight: '900', marginTop: '2px' }}>
                 Token No.: {tokenNumber}
               </div>
             </div>
@@ -70,13 +78,13 @@ export default function ReceiptModal({
             <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
 
             {/* Items Table */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8rem' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.82rem' }}>
               <thead>
                 <tr style={{ borderBottom: '1.5px solid #000000' }}>
                   <th style={{ padding: '4px 0', fontWeight: '800' }}>Item</th>
-                  <th style={{ textAlign: 'center', padding: '4px 0', fontWeight: '800', width: '35px' }}>Qty.</th>
-                  <th style={{ textAlign: 'right', padding: '4px 0', fontWeight: '800', width: '50px' }}>Price</th>
-                  <th style={{ textAlign: 'right', padding: '4px 0', fontWeight: '800', width: '55px' }}>Amount</th>
+                  <th style={{ textAlign: 'center', padding: '4px 0', fontWeight: '800', width: '38px' }}>Qty.</th>
+                  <th style={{ textAlign: 'right', padding: '4px 0', fontWeight: '800', width: '52px' }}>Price</th>
+                  <th style={{ textAlign: 'right', padding: '4px 0', fontWeight: '800', width: '58px' }}>Amount</th>
                 </tr>
               </thead>
               <tbody>
@@ -103,7 +111,7 @@ export default function ReceiptModal({
             <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
 
             {/* Total Qty & Sub Total */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: '700' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', fontWeight: '700' }}>
               <span>Total Qty: {totalQty}</span>
               <span>Sub Total &nbsp; {Number(order.subtotal || order.totalAmount).toFixed(2)}</span>
             </div>
@@ -111,15 +119,16 @@ export default function ReceiptModal({
             <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
 
             {/* Grand Total */}
-            <div style={{ textAlign: 'center', fontSize: '1.15rem', fontWeight: '900', padding: '2px 0' }}>
+            <div style={{ textAlign: 'center', fontSize: '1.2rem', fontWeight: '900', padding: '3px 0' }}>
               Grand Total &nbsp; ₹{Number(order.totalAmount).toFixed(2)}
             </div>
 
             <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
 
             {/* Footer */}
-            <div style={{ textAlign: 'center', fontSize: '0.75rem', fontWeight: '700', marginTop: '6px' }}>
-              Consume food with in 2hrs.
+            <div style={{ textAlign: 'center', fontSize: '0.78rem', fontWeight: '700', marginTop: '6px' }}>
+              <div>Consume food with in 2hrs.</div>
+              <div style={{ fontSize: '0.72rem', marginTop: '2px', color: '#444' }}>Follow us: @grillo_restocafe</div>
             </div>
           </div>
 
@@ -136,16 +145,22 @@ export default function ReceiptModal({
         </div>
       </div>
 
-      {/* Hidden Thermal Print Container for Windows Direct Print Pipeline */}
+      {/* Hidden Thermal Print Container for Citizen CT-D150 Windows Direct Print Pipeline */}
       <div className="thermal-receipt-print-wrapper">
         <div className="thermal-header">
           <img src="/grillo-logo.svg" alt="Grillo Resto Cafe" className="thermal-logo" />
           <div className="thermal-title">GRILLO RESTO CAFE</div>
+          <div className="thermal-since">SINCE 2015</div>
+          <div className="thermal-subtitle">
+            Seaport - Airport Rd, Thrikkakara,<br />
+            Kalamassery, Ernakulam, Kochi, Kerala 682021<br />
+            Ph: +91 62355 77779
+          </div>
         </div>
 
         <div className="receipt-divider" />
 
-        <div style={{ fontSize: '11px', fontWeight: 'bold' }}>
+        <div style={{ fontSize: '12px', fontWeight: 'bold' }}>
           Name: {order.customerName || ''}
         </div>
 
@@ -157,7 +172,7 @@ export default function ReceiptModal({
           <div>Cashier: {cashierName}</div>
           <div style={{ textAlign: 'right' }}>Bill No.: {order.orderNumber}</div>
         </div>
-        <div style={{ fontSize: '13px', fontWeight: 'bold', marginTop: '2px' }}>
+        <div style={{ fontSize: '14px', fontWeight: '900', marginTop: '3px' }}>
           Token No.: {tokenNumber}
         </div>
 
@@ -167,9 +182,9 @@ export default function ReceiptModal({
           <thead>
             <tr>
               <th>Item</th>
-              <th className="text-center" style={{ width: '30px' }}>Qty.</th>
-              <th className="text-right" style={{ width: '45px' }}>Price</th>
-              <th className="text-right" style={{ width: '50px' }}>Amount</th>
+              <th className="text-center" style={{ width: '32px' }}>Qty.</th>
+              <th className="text-right" style={{ width: '50px' }}>Price</th>
+              <th className="text-right" style={{ width: '55px' }}>Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -189,7 +204,7 @@ export default function ReceiptModal({
 
         <div className="receipt-divider" />
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 'bold' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 'bold' }}>
           <span>Total Qty: {totalQty}</span>
           <span>Sub Total &nbsp; {Number(order.subtotal || order.totalAmount).toFixed(2)}</span>
         </div>
@@ -204,6 +219,7 @@ export default function ReceiptModal({
 
         <div className="thermal-footer">
           <div>Consume food with in 2hrs.</div>
+          <div style={{ fontSize: '10px', marginTop: '2px' }}>@grillo_restocafe</div>
         </div>
       </div>
     </>
