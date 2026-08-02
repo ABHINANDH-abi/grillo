@@ -40,9 +40,9 @@ export default function AtomicCart({
         )}
       </div>
 
-      {/* Transactional Order Mode Selectors */}
+      {/* Transactional Order Mode Selectors (Takeaway & Delivery) */}
       <div className="cart-mode-selector">
-        {['Dine-In', 'Takeaway', 'Delivery'].map(mode => (
+        {['Takeaway', 'Delivery'].map(mode => (
           <button
             key={mode}
             className={`mode-btn ${orderMode === mode ? 'active' : ''}`}
@@ -53,31 +53,18 @@ export default function AtomicCart({
         ))}
       </div>
 
-      {/* Customer & Table details */}
-      <div style={{ padding: '10px 20px', display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-color)' }}>
-        {orderMode === 'Dine-In' ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '6px', background: 'var(--bg-primary)', padding: '6px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)' }}>
-            <Hash size={14} style={{ color: 'var(--text-muted)' }} />
-            <input
-              type="text"
-              placeholder="Table No. (e.g. T-4)"
-              value={tableNumber}
-              onChange={(e) => setTableNumber(e.target.value)}
-              style={{ background: 'transparent', border: 'none', color: '#fff', outline: 'none', width: '100%', fontSize: '0.85rem' }}
-            />
-          </div>
-        ) : (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: '6px', background: 'var(--bg-primary)', padding: '6px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)' }}>
-            <User size={14} style={{ color: 'var(--text-muted)' }} />
-            <input
-              type="text"
-              placeholder="Customer Name / Phone"
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              style={{ background: 'transparent', border: 'none', color: '#fff', outline: 'none', width: '100%', fontSize: '0.85rem' }}
-            />
-          </div>
-        )}
+      {/* Customer Name input */}
+      <div style={{ padding: '10px 20px', borderBottom: '1px solid var(--border-color)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'var(--bg-primary)', padding: '6px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)' }}>
+          <User size={14} style={{ color: 'var(--text-muted)' }} />
+          <input
+            type="text"
+            placeholder="Customer Name / Mobile (Optional)"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            style={{ background: 'transparent', border: 'none', color: '#fff', outline: 'none', width: '100%', fontSize: '0.85rem' }}
+          />
+        </div>
       </div>
 
       {/* Cart Items List */}

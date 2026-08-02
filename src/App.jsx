@@ -34,11 +34,10 @@ export default function App() {
 
   // Cart state
   const [cartItems, setCartItems] = useState([]);
-  const [orderMode, setOrderMode] = useState('Dine-In'); // 'Dine-In' | 'Takeaway' | 'Delivery'
+  const [orderMode, setOrderMode] = useState('Takeaway'); // 'Takeaway' | 'Delivery'
   const [customerName, setCustomerName] = useState('');
   const [tableNumber, setTableNumber] = useState('');
-  const [activePendingId, setActivePendingId] = useState(null);
-  const [originalItemsForKOT, setOriginalItemsForKOT] = useState([]);
+  const [currentKotNumber, setCurrentKotNumber] = useState(null);
 
   // Modals state
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
@@ -135,11 +134,12 @@ export default function App() {
 
   const handleClearCart = () => {
     setCartItems([]);
-    setActivePendingId(null);
-    setOriginalItemsForKOT([]);
+    setCustomerName('');
+    setTableNumber('');
+    setCurrentKotNumber(null);
   };
 
-  // KOT Flow (Send to Kitchen & Save Pending Order)
+  // KOT Flow (Send to Kitchen & Retain Cart for Immediate Settlement)
   const handleSendToKitchen = () => {
     if (!shift.isOpen) {
       alert('Shift is Closed! Please click "Open Shift" to start billing.');
@@ -150,56 +150,21 @@ export default function App() {
       return;
     }
 
-    // Determine if this is a modification with newly added items
-    let ticketType = 'KOT';
-    let printItems = cartItems;
-
-    if (originalItemsForKOT.length > 0) {
-      // Find only newly added items or increased quantities
-      const newAdditions = [];
-      cartItems.forEach(item => {
-        const orig = originalItemsForKOT.find(o => o.id === item.id);
-        if (!orig) {
-          newAdditions.push({ ...item });
-        } else if (item.quantity > orig.quantity) {
-          newAdditions.push({ ...item, quantity: item.quantity - orig.quantity });
-        }
-      });
-
-      if (newAdditions.length > 0) {
-        ticketType = 'KOT_NEW_ITEMS';
-        printItems = newAdditions;
-      }
-    }
-
-    const kotNumber = getNextKOTNumber();
-    const pendingPayload = {
-      id: activePendingId || `PND-${Math.floor(1000 + Math.random() * 9000)}`,
-      kotNumber,
+    const kotNum = currentKotNumber || getNextKOTNumber();
+    const kotPayload = {
+      type: 'KOT',
+      kotNumber: kotNum,
       orderMode,
       customerName,
-      tableNumber,
-      items: cartItems
+      tableNumber: '',
+      items: cartItems,
+      createdAt: new Date().toISOString()
     };
 
-    // Save to pending orders queue in DB
-    const updatedPendingList = savePendingOrder(pendingPayload);
-    setPendingOrders(updatedPendingList);
-
-    // Open KOT Receipt modal for 80mm print (prints ONLY new items if modified)
-    setKotTicket({
-      ...pendingPayload,
-      type: ticketType,
-      items: printItems
-    });
+    setCurrentKotNumber(kotNum);
+    setKotTicket(kotPayload);
     setIsKOTOpen(true);
-
-    // Clear active cart & reset pending states
-    setCartItems([]);
-    setCustomerName('');
-    setTableNumber('');
-    setActivePendingId(null);
-    setOriginalItemsForKOT([]);
+    // Note: Cart items remain in active cart for immediate SETTLE & PAY!
   };
 
   // Pending Orders Actions
@@ -281,7 +246,7 @@ export default function App() {
     }
   };
 
-  // Checkout Flow
+  // Checkout & Payment Flow
   const handleOpenCheckout = (totals) => {
     if (!shift.isOpen) {
       alert('Shift is Closed! Please click "Open Shift" to start billing.');
@@ -294,11 +259,15 @@ export default function App() {
   const handlePaymentComplete = (paymentDetails) => {
     setIsPaymentOpen(false);
 
+    const tokenNum = currentKotNumber ? String(currentKotNumber).replace('KOT-', '') : String(Math.floor(200 + Math.random() * 50));
+
     const orderData = {
       orderMode,
       customerName,
-      tableNumber,
+      tableNumber: '',
       items: cartItems,
+      tokenNumber: tokenNum,
+      kotNumber: currentKotNumber || `KOT-${tokenNum}`,
       subtotal: checkoutTotals.subtotal,
       tax: checkoutTotals.tax,
       discount: checkoutTotals.discount,
@@ -308,6 +277,12 @@ export default function App() {
 
     const saved = saveOrder(orderData);
     setOrders(getOrders());
+
+    // Reset active cart after successful settlement
+    setCartItems([]);
+    setCustomerName('');
+    setTableNumber('');
+    setCurrentKotNumber(null);
 
     // If settling a pending order, remove it from Pending Orders Queue
     if (activePendingId) {
@@ -351,18 +326,6 @@ export default function App() {
           >
             <Utensils size={18} />
             <span>POS Billing</span>
-          </button>
-
-          <button
-            className={`nav-tab-btn ${activeTab === 'pending' ? 'active' : ''}`}
-            onClick={() => setActiveTab('pending')}
-            style={{ position: 'relative' }}
-          >
-            <ChefHat size={18} />
-            <span>Pending Orders ({pendingOrders.length})</span>
-            {pendingOrders.length > 0 && (
-              <span className="dot-pulse" style={{ width: '6px', height: '6px', backgroundColor: 'var(--accent-amber)', boxShadow: '0 0 8px var(--accent-amber)' }} />
-            )}
           </button>
 
           <button
