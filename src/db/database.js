@@ -58,10 +58,13 @@ export function getOrders() {
 export function saveOrder(orderData) {
   initDB();
   const orders = getOrders();
+  const nextSeq = orders.length + 1;
   const newOrder = {
     id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
-    orderNumber: `SH-${orders.length + 101}`,
+    orderNumber: orderData.orderNumber || `${86300 + nextSeq}`,
+    tokenNumber: orderData.tokenNumber || orderData.kotNumber ? String(orderData.kotNumber).replace('KOT-', '') : `${200 + nextSeq}`,
     createdAt: new Date().toISOString(),
+    cashier: orderData.cashier || 'biller',
     paymentStatus: 'PAID',
     ...orderData
   };
@@ -69,7 +72,7 @@ export function saveOrder(orderData) {
   localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify(orders));
 
   // Log event
-  addLog('INFO', 'ORDER_EXEC', `Order #${newOrder.orderNumber} placed via ${newOrder.paymentMethod} (₹${newOrder.totalAmount}).`);
+  addLog('INFO', 'ORDER_EXEC', `Order #${newOrder.orderNumber} (Token #${newOrder.tokenNumber}) placed via ${newOrder.paymentMethod} (₹${newOrder.totalAmount}).`);
 
   return newOrder;
 }

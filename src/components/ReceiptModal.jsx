@@ -1,5 +1,5 @@
 import React from 'react';
-import { Printer, X, CheckCircle2 } from 'lucide-react';
+import { Printer, X } from 'lucide-react';
 
 export default function ReceiptModal({
   order,
@@ -12,111 +12,127 @@ export default function ReceiptModal({
     window.print();
   };
 
+  const totalQty = order.items ? order.items.reduce((sum, item) => sum + (item.quantity || 1), 0) : 0;
+  const orderDate = new Date(order.createdAt || Date.now());
+  const formattedDate = `${String(orderDate.getDate()).padStart(2, '0')}/${String(orderDate.getMonth() + 1).padStart(2, '0')}/${String(orderDate.getFullYear()).slice(-2)} ${String(orderDate.getHours()).padStart(2, '0')}:${String(orderDate.getMinutes()).padStart(2, '0')}`;
+
+  const tokenNumber = order.tokenNumber || order.orderNumber || '101';
+  const cashierName = order.cashier || 'biller';
+
   return (
     <>
       {/* On-screen Preview Modal */}
       <div className="modal-overlay no-print-interface">
-        <div className="modal-card" style={{ maxWidth: '420px' }}>
+        <div className="modal-card" style={{ maxWidth: '420px', border: '1px solid rgba(99, 102, 241, 0.3)', boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)' }}>
           <div className="modal-header">
-            <div className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Printer size={18} className="text-amber-500" />
-              <span>Thermal Receipt Preview (80mm)</span>
+            <div className="modal-title" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--accent-indigo)' }}>
+              <Printer size={18} />
+              <span>Customer Cash Bill Receipt (80mm)</span>
             </div>
             <button className="close-btn" onClick={onClose}>
               <X size={20} />
             </button>
           </div>
 
-          <div className="modal-body" style={{ background: '#f8fafc', color: '#0f1117', padding: '24px', fontFamily: 'var(--font-mono)', fontSize: '0.82rem', overflowY: 'auto', flex: 1, maxHeight: 'calc(90vh - 130px)' }}>
-            {/* Thermal Receipt Visual Preview */}
-            <div style={{ textAlignment: 'center', textAlign: 'center', marginBottom: '12px' }}>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: '800', letterSpacing: '-0.02em', textTransform: 'uppercase' }}>
-                GRILLO SHAWARMA SHOP
+          <div className="modal-body" style={{ background: '#ffffff', color: '#000000', padding: '20px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '0.85rem', overflowY: 'auto', flex: 1, maxHeight: 'calc(90vh - 130px)' }}>
+            {/* Header & Logo */}
+            <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+              <img src="/grillo-logo.svg" alt="Grillo Resto Cafe" style={{ height: '55px', margin: '0 auto 4px auto', display: 'block' }} />
+              <h2 style={{ fontSize: '1.15rem', fontWeight: '900', textTransform: 'uppercase', margin: '2px 0 0 0', letterSpacing: '0.5px' }}>
+                GRILLO RESTO CAFE
               </h2>
-              <div style={{ fontSize: '0.75rem', color: '#475569' }}>
-                100% Authentic Spit-Roasted Shawarma
+              <div style={{ fontSize: '0.72rem', color: '#333333', lineHeight: '1.25', marginTop: '2px', fontWeight: '600' }}>
+                Opp. Water Metro, Seaport Airport Road,<br />
+                Chittethukara, Kakkanad, Ernakulam, Kerala, 682037<br />
+                Ph: 9074844801
               </div>
-              <div style={{ fontSize: '0.75rem', color: '#475569' }}>
-                Ph: +91 98765 00000
+            </div>
+
+            <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
+
+            {/* Customer Name */}
+            <div style={{ fontSize: '0.82rem', fontWeight: 'bold' }}>
+              Name: <span style={{ fontWeight: 'normal' }}>{order.customerName || ''}</span>
+            </div>
+
+            <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
+
+            {/* Details Grid */}
+            <div style={{ fontSize: '0.78rem', lineHeight: '1.4', fontWeight: '600' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Date: {formattedDate}</span>
+                <span><strong>{order.orderMode}</strong>{order.tableNumber ? `: ${order.tableNumber}` : ''}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span>Cashier: {cashierName}</span>
+                <span>Bill No.: {order.orderNumber}</span>
+              </div>
+              <div style={{ fontSize: '0.9rem', fontWeight: '900', marginTop: '2px' }}>
+                Token No.: {tokenNumber}
               </div>
             </div>
 
-            <div style={{ borderTop: '1px dashed #94a3b8', margin: '8px 0' }} />
+            <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-              <span>Order #: {order.orderNumber}</span>
-              <span>{order.orderMode}</span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-              <span>Date: {new Date(order.createdAt).toLocaleDateString()}</span>
-              <span>Time: {new Date(order.createdAt).toLocaleTimeString()}</span>
-            </div>
-            {order.customerName && <div style={{ fontSize: '0.75rem' }}>Cust: {order.customerName}</div>}
-            {order.tableNumber && <div style={{ fontSize: '0.75rem' }}>Table: {order.tableNumber}</div>}
-
-            <div style={{ borderTop: '1px dashed #94a3b8', margin: '8px 0' }} />
-
-            {/* Item Table */}
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+            {/* Items Table */}
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px dashed #94a3b8' }}>
-                  <th style={{ paddingBottom: '4px' }}>Item</th>
-                  <th style={{ textAlign: 'center' }}>Qty</th>
-                  <th style={{ textAlign: 'right' }}>Amt</th>
+                <tr style={{ borderBottom: '1.5px solid #000000' }}>
+                  <th style={{ padding: '4px 0', fontWeight: '800' }}>Item</th>
+                  <th style={{ textAlign: 'center', padding: '4px 0', fontWeight: '800', width: '35px' }}>Qty.</th>
+                  <th style={{ textAlign: 'right', padding: '4px 0', fontWeight: '800', width: '50px' }}>Price</th>
+                  <th style={{ textAlign: 'right', padding: '4px 0', fontWeight: '800', width: '55px' }}>Amount</th>
                 </tr>
               </thead>
               <tbody>
                 {order.items.map((item, idx) => (
-                  <tr key={idx}>
-                    <td style={{ padding: '4px 0' }}>
+                  <tr key={idx} style={{ borderBottom: '1px dashed #e2e8f0' }}>
+                    <td style={{ padding: '4px 0', verticalAlign: 'top', fontWeight: '600' }}>
                       {item.name}
-                      {item.notes && <div style={{ fontSize: '0.7rem', color: '#64748b' }}>* {item.notes}</div>}
+                      {item.notes && <div style={{ fontSize: '0.72rem', color: '#64748b' }}>* {item.notes}</div>}
                     </td>
-                    <td style={{ textAlign: 'center', padding: '4px 0' }}>{item.quantity}</td>
-                    <td style={{ textAlign: 'right', padding: '4px 0' }}>₹{item.price * item.quantity}</td>
+                    <td style={{ textAlign: 'center', padding: '4px 0', verticalAlign: 'top', fontWeight: '600' }}>
+                      {item.quantity}
+                    </td>
+                    <td style={{ textAlign: 'right', padding: '4px 0', verticalAlign: 'top', fontWeight: '600' }}>
+                      {Number(item.price).toFixed(2)}
+                    </td>
+                    <td style={{ textAlign: 'right', padding: '4px 0', verticalAlign: 'top', fontWeight: '700' }}>
+                      {(item.price * item.quantity).toFixed(2)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
-            <div style={{ borderTop: '1px dashed #94a3b8', margin: '8px 0' }} />
+            <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
 
-            {/* Totals Breakdown */}
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span>Subtotal:</span>
-              <span>₹{Number(order.subtotal).toFixed(2)}</span>
-            </div>
-            {order.discount > 0 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span>Discount:</span>
-                <span>-₹{Number(order.discount).toFixed(2)}</span>
-              </div>
-            )}
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', fontSize: '0.95rem', margin: '4px 0' }}>
-              <span>NET TOTAL:</span>
-              <span>₹{Number(order.totalAmount).toFixed(2)}</span>
+            {/* Total Qty & Sub Total */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem', fontWeight: '700' }}>
+              <span>Total Qty: {totalQty}</span>
+              <span>Sub Total &nbsp; {Number(order.subtotal || order.totalAmount).toFixed(2)}</span>
             </div>
 
-            <div style={{ borderTop: '1px dashed #94a3b8', margin: '8px 0' }} />
+            <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
 
-            <div style={{ fontSize: '0.75rem' }}>
-              <div>Payment Mode: <strong style={{ textTransform: 'uppercase' }}>{order.paymentMethod}</strong></div>
-              {order.cashTendered && <div>Cash Paid: ₹{order.cashTendered} | Change: ₹{order.cashChange}</div>}
-              {order.upiRef && <div>UPI Ref: {order.upiRef}</div>}
-              {order.cardRef && <div>Card Auth: {order.cardRef}</div>}
+            {/* Grand Total */}
+            <div style={{ textAlign: 'center', fontSize: '1.15rem', fontWeight: '900', padding: '2px 0' }}>
+              Grand Total &nbsp; ₹{Number(order.totalAmount).toFixed(2)}
             </div>
 
-            <div style={{ textAlign: 'center', marginTop: '16px', fontSize: '0.75rem' }}>
-              <div>*** Thank You! Visit Again ***</div>
-              <div>Powered by Shawarma POS Engine</div>
+            <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
+
+            {/* Footer */}
+            <div style={{ textAlign: 'center', fontSize: '0.75rem', fontWeight: '700', marginTop: '6px' }}>
+              Consume food with in 2hrs.
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div style={{ padding: '16px', background: 'var(--bg-card)', borderTop: '1px solid var(--border-color)', display: 'flex', gap: '10px' }}>
+          <div style={{ padding: '14px 16px', background: 'var(--bg-card)', borderTop: '1px solid var(--border-color)', display: 'flex', gap: '10px' }}>
             <button className="btn-primary" style={{ flex: 1, justifyContent: 'center' }} onClick={handlePrint}>
               <Printer size={18} />
-              <span>Print 80mm Receipt</span>
+              <span>Print 80mm Cash Bill</span>
             </button>
             <button className="nav-tab-btn" onClick={onClose} style={{ border: '1px solid var(--border-color)' }}>
               Done
@@ -125,19 +141,35 @@ export default function ReceiptModal({
         </div>
       </div>
 
-      {/* Hidden Thermal Print Container for Browser Print Pipeline */}
+      {/* Hidden Thermal Print Container for Windows Direct Print Pipeline */}
       <div className="thermal-receipt-print-wrapper">
         <div className="thermal-header">
-          <div className="thermal-title">GRILLO SHAWARMA SHOP</div>
-          <div className="thermal-subtitle">100% Authentic Spit-Roasted Shawarma</div>
+          <img src="/grillo-logo.svg" alt="Grillo Resto Cafe" className="thermal-logo" />
+          <div className="thermal-title">GRILLO RESTO CAFE</div>
+          <div className="thermal-subtitle">
+            Opp. Water Metro, Seaport Airport Road,<br />
+            Chittethukara, Kakkanad, Ernakulam, Kerala, 682037<br />
+            Ph: 9074844801
+          </div>
         </div>
 
         <div className="receipt-divider" />
 
-        <div>Order #: {order.orderNumber} ({order.orderMode})</div>
-        <div>Date: {new Date(order.createdAt).toLocaleDateString()} {new Date(order.createdAt).toLocaleTimeString()}</div>
-        {order.customerName && <div>Customer: {order.customerName}</div>}
-        {order.tableNumber && <div>Table: {order.tableNumber}</div>}
+        <div style={{ fontSize: '11px', fontWeight: 'bold' }}>
+          Name: {order.customerName || ''}
+        </div>
+
+        <div className="receipt-divider" />
+
+        <div className="receipt-info-grid">
+          <div>Date: {formattedDate}</div>
+          <div style={{ textAlign: 'right' }}><strong>{order.orderMode}</strong>{order.tableNumber ? `: ${order.tableNumber}` : ''}</div>
+          <div>Cashier: {cashierName}</div>
+          <div style={{ textAlign: 'right' }}>Bill No.: {order.orderNumber}</div>
+        </div>
+        <div style={{ fontSize: '13px', fontWeight: 'bold', marginTop: '2px' }}>
+          Token No.: {tokenNumber}
+        </div>
 
         <div className="receipt-divider" />
 
@@ -145,8 +177,9 @@ export default function ReceiptModal({
           <thead>
             <tr>
               <th>Item</th>
-              <th className="text-center">Qty</th>
-              <th className="text-right">Amt</th>
+              <th className="text-center" style={{ width: '30px' }}>Qty.</th>
+              <th className="text-right" style={{ width: '45px' }}>Price</th>
+              <th className="text-right" style={{ width: '50px' }}>Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -154,10 +187,11 @@ export default function ReceiptModal({
               <tr key={idx}>
                 <td>
                   {item.name}
-                  {item.notes && <div>* {item.notes}</div>}
+                  {item.notes && <div style={{ fontSize: '10px' }}>* {item.notes}</div>}
                 </td>
                 <td className="text-center">{item.quantity}</td>
-                <td className="text-right">₹{item.price * item.quantity}</td>
+                <td className="text-right">{Number(item.price).toFixed(2)}</td>
+                <td className="text-right">{(item.price * item.quantity).toFixed(2)}</td>
               </tr>
             ))}
           </tbody>
@@ -165,22 +199,21 @@ export default function ReceiptModal({
 
         <div className="receipt-divider" />
 
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span>Subtotal:</span>
-          <span>₹{Number(order.subtotal).toFixed(2)}</span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }} className="bold">
-          <span>NET TOTAL:</span>
-          <span>₹{Number(order.totalAmount).toFixed(2)}</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 'bold' }}>
+          <span>Total Qty: {totalQty}</span>
+          <span>Sub Total &nbsp; {Number(order.subtotal || order.totalAmount).toFixed(2)}</span>
         </div>
 
         <div className="receipt-divider" />
 
-        <div>Payment: {order.paymentMethod}</div>
-        {order.cashTendered && <div>Paid: ₹{order.cashTendered} | Change: ₹{order.cashChange}</div>}
+        <div className="grand-total-banner">
+          Grand Total &nbsp; ₹{Number(order.totalAmount).toFixed(2)}
+        </div>
+
+        <div className="receipt-divider" />
 
         <div className="thermal-footer">
-          <div>*** Thank You! Visit Again ***</div>
+          <div>Consume food with in 2hrs.</div>
         </div>
       </div>
     </>
