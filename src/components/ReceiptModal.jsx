@@ -12,7 +12,7 @@ export default function ReceiptModal({
     if (!isOpen || !order) return;
     const timer = setTimeout(() => {
       window.print();
-    }, 500);
+    }, 100);
     return () => clearTimeout(timer);
   }, [isOpen, order]);
 
