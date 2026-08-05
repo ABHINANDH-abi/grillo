@@ -324,11 +324,13 @@ export default function App() {
     setCurrentOrderForReceipt(saved);
     setIsReceiptOpen(true);
 
-    // 4. ALWAYS auto-print immediately — guaranteed, no waiting
-    setTimeout(() => window.print(), 500);
-
-    // 5. Also try direct ESC/POS service in background (silently)
-    printDirectBatchSequential(saved, kotPayload).catch(() => {});
+    // 4. Send Cash Receipt directly to thermal printer (EXACT SAME AS SEND TO KITCHEN)
+    printDirectReceipt(saved).then(() => {
+      // Print Kitchen KOT 300ms after receipt
+      setTimeout(() => {
+        printDirectKOT(kotPayload).catch(() => {});
+      }, 300);
+    }).catch(() => {});
   };
 
   // Independent Order Reprint Handlers (Does NOT alter sales data or create new bills!)
