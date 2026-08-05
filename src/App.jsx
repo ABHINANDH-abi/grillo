@@ -149,7 +149,7 @@ export default function App() {
   };
 
   // 1-Click Complete Billing & Dual Printing Flow: Cash Receipt FIRST -> Kitchen KOT SECOND
-  const handleSendToKitchen = () => {
+  const handleSendToKitchen = (selectedMethod = 'Cash') => {
     if (!shift.isOpen) {
       alert('Shift is Closed! Please click "Open Shift" to start billing.');
       return;
@@ -178,7 +178,7 @@ export default function App() {
       tax: 0,
       discount: 0,
       totalAmount,
-      paymentMethod: 'Cash'
+      paymentMethod: typeof selectedMethod === 'string' ? selectedMethod : 'Cash'
     };
 
     // 2. Save order to database

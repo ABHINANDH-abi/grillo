@@ -19,6 +19,7 @@ export default function AtomicCart({
   onOpenShiftModal
 }) {
   const [discountPercent, setDiscountPercent] = useState(0);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('Cash'); // 'Cash' | 'UPI' | 'Card'
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const tax = 0;
@@ -146,15 +147,45 @@ export default function AtomicCart({
             </button>
           </div>
         ) : (
-          <div style={{ marginTop: '10px' }}>
+          <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {/* Payment Method Selector Pills */}
+            <div style={{ display: 'flex', gap: '6px' }}>
+              {[
+                { id: 'Cash', label: '💵 Cash' },
+                { id: 'UPI', label: '📱 UPI' },
+                { id: 'Card', label: '💳 Card' }
+              ].map(method => (
+                <button
+                  key={method.id}
+                  type="button"
+                  onClick={() => setSelectedPaymentMethod(method.id)}
+                  style={{
+                    flex: 1,
+                    padding: '8px 4px',
+                    fontSize: '0.82rem',
+                    fontWeight: '800',
+                    borderRadius: 'var(--radius-sm)',
+                    border: selectedPaymentMethod === method.id ? '2px solid var(--accent-indigo)' : '1px solid var(--border-color)',
+                    background: selectedPaymentMethod === method.id ? 'rgba(99, 102, 241, 0.25)' : 'var(--bg-primary)',
+                    color: selectedPaymentMethod === method.id ? '#ffffff' : 'var(--text-secondary)',
+                    cursor: 'pointer',
+                    transition: 'all 0.15s ease'
+                  }}
+                >
+                  {method.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Print Bill & KOT Button */}
             <button
               className="checkout-btn"
               disabled={cartItems.length === 0}
-              onClick={() => onSendToKitchen()}
+              onClick={() => onSendToKitchen(selectedPaymentMethod)}
               style={{ width: '100%', background: 'var(--grad-indigo)', boxShadow: '0 0 25px rgba(99, 102, 241, 0.45)', fontSize: '1.05rem', padding: '16px', fontWeight: 800, gap: '10px' }}
             >
               <Printer size={20} />
-              <span>PRINT BILL & KOT</span>
+              <span>PRINT BILL & KOT ({selectedPaymentMethod.toUpperCase()})</span>
             </button>
           </div>
         )}
