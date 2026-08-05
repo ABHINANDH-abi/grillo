@@ -94,7 +94,9 @@ export function deleteOrder(orderId) {
 export function clearAllOrders() {
   initDB();
   localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify([]));
-  addLog('WARN', 'DATABASE_PURGE', 'All sales and order history purged for clean store start.');
+  // Reset KOT counter to 0 so next token starts from 1
+  localStorage.setItem(DB_KEYS.KOT_COUNTER, '0');
+  addLog('WARN', 'DATABASE_PURGE', 'All sales and order history purged. Token/KOT counter reset to 1.');
   return [];
 }
 
@@ -394,7 +396,7 @@ export function closeShift({ closingCashCounted, closedBy }) {
 // KOT Counter & Pending Orders operations
 export function getNextKOTNumber() {
   initDB();
-  const current = Number(localStorage.getItem(DB_KEYS.KOT_COUNTER) || 100);
+  const current = Number(localStorage.getItem(DB_KEYS.KOT_COUNTER) || 0);
   const next = current + 1;
   localStorage.setItem(DB_KEYS.KOT_COUNTER, next.toString());
   addLog('INFO', 'KOT_DISPATCH', `KOT Ticket #${next} generated for kitchen preparation.`);
