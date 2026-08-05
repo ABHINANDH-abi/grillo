@@ -148,8 +148,8 @@ export default function App() {
     setCurrentKotNumber(null);
   };
 
-  // KOT Flow (Send to Kitchen Direct Thermal Print)
-  const handleSendToKitchen = async () => {
+  // KOT Flow (Send to Kitchen)
+  const handleSendToKitchen = () => {
     if (!shift.isOpen) {
       alert('Shift is Closed! Please click "Open Shift" to start billing.');
       return;
@@ -158,10 +158,6 @@ export default function App() {
       alert('Cart is empty. Please add items before sending to kitchen.');
       return;
     }
-    if (isPrinting) return; // Prevent duplicate clicks
-
-    setIsPrinting(true);
-    setPrintError(null);
 
     const kotNum = currentKotNumber || getNextKOTNumber();
     const tokenNum = String(kotNum).replace('KOT-', '');
@@ -179,23 +175,13 @@ export default function App() {
 
     setCurrentKotNumber(kotNum);
     setKotTicket(kotPayload);
+    // Always open KOT modal immediately — printing happens in background
+    setIsKOTOpen(true);
 
-    try {
-      await printDirectKOT(kotPayload);
-      setIsKOTOpen(true);
-    } catch (err) {
-      console.error('KOT direct print error:', err);
-      setPrintError({
-        message: err.message || 'Failed to print Kitchen KOT directly.',
-        receiptFailed: false,
-        kotFailed: true,
-        order: null,
-        kotTicket: kotPayload
-      });
-      setIsKOTOpen(true);
-    } finally {
-      setIsPrinting(false);
-    }
+    // Try direct print in background (non-blocking)
+    printDirectKOT(kotPayload).catch(err => {
+      console.warn('Direct KOT print unavailable, browser print used:', err.message);
+    });
   };
 
   // Pending Orders Actions
@@ -287,12 +273,8 @@ export default function App() {
     setIsPaymentOpen(true);
   };
 
-  const handlePaymentComplete = async (paymentDetails) => {
+  const handlePaymentComplete = (paymentDetails) => {
     setIsPaymentOpen(false);
-    if (isPrinting) return; // Duplicate protection
-
-    setIsPrinting(true);
-    setPrintError(null);
 
     const tokenNum = currentKotNumber ? String(currentKotNumber).replace('KOT-', '') : String(Math.floor(200 + Math.random() * 50));
     const kotNum = currentKotNumber || `KOT-${tokenNum}`;
@@ -311,7 +293,7 @@ export default function App() {
       ...paymentDetails
     };
 
-    // 1. Save order to database (Guaranteed persistence!)
+    // 1. ALWAYS save order to database first
     const saved = saveOrder(orderData);
     setOrders(getOrders());
 
@@ -322,11 +304,11 @@ export default function App() {
       orderMode,
       customerName,
       tableNumber: '',
-      items: cartItems,
+      items: [...cartItems],
       createdAt: saved.createdAt || new Date().toISOString()
     };
 
-    // 2. Reset active cart
+    // 2. ALWAYS reset cart immediately (billing is complete)
     setCartItems([]);
     setCustomerName('');
     setTableNumber('');
@@ -338,37 +320,25 @@ export default function App() {
       setActivePendingId(null);
     }
 
-    // 3. Execute Sequential Direct Thermal Printing (Cash Receipt FIRST -> Kitchen KOT SECOND)
-    try {
-      await printDirectBatchSequential(saved, kotPayload);
-      setCurrentOrderForReceipt(saved);
-      setIsReceiptOpen(true);
-    } catch (err) {
-      console.error('Sequential direct print failed:', err);
+    // 3. ALWAYS open receipt modal immediately (billing complete)
+    setCurrentOrderForReceipt(saved);
+    setIsReceiptOpen(true);
 
+    // 4. Try direct thermal print in background (non-blocking)
+    // If print service is offline, the receipt modal auto-prints via browser as fallback
+    printDirectBatchSequential(saved, kotPayload).catch(err => {
+      console.warn('Direct print service unavailable, browser print fallback used:', err.message);
       if (err.code === 'KOT_ONLY_FAILED') {
         setPrintError({
-          message: err.message,
+          message: 'Cash Receipt printed. Kitchen KOT failed — click Retry KOT.',
           receiptFailed: false,
           kotFailed: true,
           order: saved,
           kotTicket: kotPayload
         });
-      } else {
-        setPrintError({
-          message: err.message || 'Direct thermal printing failed.',
-          receiptFailed: true,
-          kotFailed: true,
-          order: saved,
-          kotTicket: kotPayload
-        });
       }
-
-      setCurrentOrderForReceipt(saved);
-      setIsReceiptOpen(true);
-    } finally {
-      setIsPrinting(false);
-    }
+      // For full failure: receipt modal's useEffect will fire window.print() as browser fallback
+    });
   };
 
   // Independent Order Reprint Handlers (Does NOT alter sales data or create new bills!)
