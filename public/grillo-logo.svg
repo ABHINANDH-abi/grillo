@@ -1,21 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
-  <!-- Circular Badge -->
-  <circle cx="150" cy="70" r="55" fill="none" stroke="#000" stroke-width="6"/>
-  <circle cx="150" cy="70" r="48" fill="none" stroke="#000" stroke-width="2"/>
-  
-  <!-- Grill Lines -->
-  <path d="M120 40 v60 M132 30 v80 M144 25 v90 M156 25 v90 M168 30 v80 M180 40 v60" stroke="#000" stroke-width="3" stroke-linecap="round"/>
-  
-  <!-- Script Grillo in Circle -->
-  <text x="150" y="76" font-family="'Brush Script MT', cursive, 'Playball', sans-serif" font-size="34" font-weight="bold" fill="#000" text-anchor="middle" font-style="italic">Grillo</text>
-  
-  <!-- Ribbon banner text in Circle -->
-  <path d="M122 95 Q150 106 178 95" fill="none" stroke="#000" stroke-width="12"/>
-  <text x="150" y="99" font-family="'Arial Black', sans-serif" font-size="8" fill="#fff" text-anchor="middle" letter-spacing="1">RESTO CAFE</text>
-  
-  <!-- Large Main Text GRILL'O -->
-  <text x="150" y="152" font-family="'Impact', 'Arial Black', sans-serif" font-size="52" font-weight="900" fill="#000" text-anchor="middle" letter-spacing="2">GRILL'O</text>
-  
-  <!-- Subtext resto cafe -->
-  <text x="150" y="180" font-family="'Georgia', serif" font-size="22" font-weight="bold" font-style="italic" fill="#000" text-anchor="middle">resto cafe</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+  <!-- 5 x 3 CIRCULAR EMBLEM LOGO (TOP) -->
+  <g transform="translate(50, 0)">
+    <!-- Outer Ring -->
+    <circle cx="150" cy="70" r="58" fill="none" stroke="#000000" stroke-width="7"/>
+    <!-- Inner Ring -->
+    <circle cx="150" cy="70" r="50" fill="none" stroke="#000000" stroke-width="3"/>
+    
+    <!-- Vertical Grill Bars -->
+    <line x1="118" y1="42" x2="118" y2="98" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="131" y1="30" x2="131" y2="110" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="144" y1="24" x2="144" y2="116" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="156" y1="24" x2="156" y2="116" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="169" y1="30" x2="169" y2="110" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="182" y1="42" x2="182" y2="98" stroke="#000000" stroke-width="3.5" stroke-linecap="round"/>
+    
+    <!-- Script Grillo Text inside Circle -->
+    <text x="150" y="78" font-family="'Brush Script MT', 'Comic Sans MS', cursive, sans-serif" font-size="42" font-weight="900" font-style="italic" fill="#000000" text-anchor="middle">Grillo</text>
+    
+    <!-- SINCE 2015 Pill under Circle -->
+    <rect x="95" y="118" width="110" height="22" rx="11" fill="#000000"/>
+    <text x="150" y="133" font-family="'Arial Black', sans-serif" font-size="11" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="1.5">SINCE 2015</text>
+  </g>
+
+  <!-- 8 x 3 STYLIZED GRILL'O HEADER (BELOW LOGO) -->
+  <!-- Main Title: GRILL'O -->
+  <text x="200" y="212" font-family="'Arial Black', 'Impact', sans-serif" font-size="62" font-weight="900" font-style="italic" fill="#000000" text-anchor="middle" letter-spacing="2">GRILL'O</text>
+
+  <!-- Subtitle Pills: POLLICHATHU | AL FAHAM | SHAWARMA -->
+  <g transform="translate(0, 232)">
+    <!-- Pill 1: POLLICHATHU -->
+    <rect x="25" y="0" width="110" height="24" rx="12" fill="#000000"/>
+    <text x="80" y="16" font-family="'Arial Black', sans-serif" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">POLLICHATHU</text>
+
+    <!-- Pill 2: AL FAHAM -->
+    <rect x="145" y="0" width="110" height="24" rx="12" fill="#000000"/>
+    <text x="200" y="16" font-family="'Arial Black', sans-serif" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">AL FAHAM</text>
+
+    <!-- Pill 3: SHAWARMA -->
+    <rect x="265" y="0" width="110" height="24" rx="12" fill="#000000"/>
+    <text x="320" y="16" font-family="'Arial Black', sans-serif" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">SHAWARMA</text>
+  </g>
 </svg>

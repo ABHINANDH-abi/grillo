@@ -45,23 +45,18 @@ export default function ReceiptModal({
           </div>
 
           <div className="modal-body" style={{ background: '#ffffff', color: '#000000', padding: '20px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '0.85rem', overflowY: 'auto', flex: 1, maxHeight: 'calc(90vh - 130px)' }}>
-            {/* Header & Logo */}
-            <div style={{ textAlign: 'center', marginBottom: '8px' }}>
-              <img src="/grillo-logo.svg" alt="Grillo Resto Cafe" style={{ height: '55px', margin: '0 auto 4px auto', display: 'block' }} />
-              <h2 style={{ fontSize: '1.25rem', fontWeight: '900', textTransform: 'uppercase', margin: '2px 0 0 0', letterSpacing: '0.5px' }}>
-                GRILLO RESTO CAFE
+            {/* Header & Logo: 5x3 Logo on top, 8x3 GRILL'O text under */}
+            <div style={{ textAlign: 'center', marginBottom: '8px', fontFamily: "'Arial Black', Arial, sans-serif" }}>
+              <img src="/grillo-logo.svg" alt="Grillo Logo" style={{ height: '70px', margin: '0 auto 2px auto', display: 'block' }} />
+              <h2 style={{ fontSize: '1.5rem', fontWeight: '900', fontStyle: 'italic', textTransform: 'uppercase', margin: '2px 0 0 0', letterSpacing: '1px', color: '#000000' }}>
+                GRILL'O
               </h2>
-              <div style={{ fontSize: '0.72rem', fontWeight: 'bold', color: '#555', marginTop: '1px' }}>
-                SINCE 2015
-              </div>
-              <div style={{ fontSize: '0.72rem', color: '#222222', lineHeight: '1.3', marginTop: '3px', fontWeight: '600' }}>
-                Seaport - Airport Rd, Thrikkakara,<br />
-                Kalamassery, Ernakulam, Kochi, Kerala 682021<br />
-                Ph: +91 62355 77779
+              <div style={{ fontSize: '0.68rem', fontWeight: '900', color: '#000000', marginTop: '2px', letterSpacing: '0.8px', wordSpacing: '2px' }}>
+                POLLICHATHU &bull; AL FAHAM &bull; SHAWARMA
               </div>
             </div>
 
-            <div style={{ borderTop: '1.5px solid #000000', margin: '6px 0' }} />
+            <div style={{ borderTop: '2px solid #000000', margin: '6px 0' }} />
 
             {/* Customer Name */}
             <div style={{ fontSize: '0.85rem', fontWeight: 'bold' }}>
@@ -158,13 +153,12 @@ export default function ReceiptModal({
       {/* Hidden Thermal Print Container for Citizen CT-D150 Windows Direct Print Pipeline */}
       <div className="thermal-receipt-print-wrapper">
         <div className="thermal-header">
-          <img src="/grillo-logo.svg" alt="Grillo Resto Cafe" className="thermal-logo" />
-          <div className="thermal-title">GRILLO RESTO CAFE</div>
-          <div className="thermal-since">SINCE 2015</div>
-          <div className="thermal-subtitle">
-            Seaport - Airport Rd, Thrikkakara,<br />
-            Kalamassery, Ernakulam, Kochi, Kerala 682021<br />
-            Ph: +91 62355 77779
+          <img src="/grillo-logo.svg" alt="Grillo Logo" className="thermal-logo" style={{ maxHeight: '22mm', width: 'auto' }} />
+          <div className="thermal-title" style={{ fontFamily: "'Arial Black', 'Impact', sans-serif", fontSize: '20px', fontStyle: 'italic', fontWeight: '900', color: '#000000', margin: '2px 0 0 0' }}>
+            GRILL'O
+          </div>
+          <div className="thermal-subtitle" style={{ fontFamily: "'Arial Black', sans-serif", fontSize: '9.5px', fontWeight: '900', color: '#000000', letterSpacing: '0.5px', marginTop: '1px' }}>
+            POLLICHATHU &bull; AL FAHAM &bull; SHAWARMA
           </div>
         </div>
 
