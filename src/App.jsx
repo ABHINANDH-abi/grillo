@@ -47,6 +47,7 @@ export default function App() {
   const [customerName, setCustomerName] = useState('');
   const [tableNumber, setTableNumber] = useState('');
   const [currentKotNumber, setCurrentKotNumber] = useState(null);
+  const [activePendingId, setActivePendingId] = useState(null);
 
   // Modals state
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
