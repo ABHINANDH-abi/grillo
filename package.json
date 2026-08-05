@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "print-service": "node print-service/server.js",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview"

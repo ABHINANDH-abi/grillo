@@ -12,13 +12,17 @@ import ShiftModal from './components/ShiftModal';
 import DayEndReceiptModal from './components/DayEndReceiptModal';
 import KOTReceiptModal from './components/KOTReceiptModal';
 import PendingOrdersTab from './components/PendingOrdersTab';
+import PrinterSettingsModal from './components/PrinterSettingsModal';
 
 import {
   getProducts, getOrders, saveOrder, addProduct, deleteProduct, deleteOrder, initDB,
   getAuthUser, logoutAdmin, getCurrentShift, getNextKOTNumber,
   getPendingOrders, savePendingOrder, deletePendingOrder
 } from './db/database';
-import { Utensils, History, ShieldCheck, Flame, Plus, BarChart3, PlayCircle, StopCircle, LogOut, UserCheck, ChefHat, Clock } from 'lucide-react';
+import {
+  printDirectReceipt, printDirectKOT, printDirectBatchSequential, getConfiguredPrinter
+} from './utils/directPrint';
+import { Utensils, History, ShieldCheck, Flame, Plus, BarChart3, PlayCircle, StopCircle, LogOut, UserCheck, ChefHat, Clock, Printer, AlertTriangle, RefreshCw } from 'lucide-react';
 import './index.css';
 import './print.css';
 
@@ -27,6 +31,11 @@ export default function App() {
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
   const [pendingOrders, setPendingOrders] = useState([]);
+
+  // Direct Print & Printer Settings State
+  const [isPrinterSettingsOpen, setIsPrinterSettingsOpen] = useState(false);
+  const [isPrinting, setIsPrinting] = useState(false);
+  const [printError, setPrintError] = useState(null); // { message, receiptFailed, kotFailed, order, kotTicket }
 
   // Auth & Shift States
   const [authUser, setAuthUser] = useState(null);
@@ -139,8 +148,8 @@ export default function App() {
     setCurrentKotNumber(null);
   };
 
-  // KOT Flow (Send to Kitchen & Retain Cart for Immediate Settlement)
-  const handleSendToKitchen = () => {
+  // KOT Flow (Send to Kitchen Direct Thermal Print)
+  const handleSendToKitchen = async () => {
     if (!shift.isOpen) {
       alert('Shift is Closed! Please click "Open Shift" to start billing.');
       return;
@@ -149,11 +158,18 @@ export default function App() {
       alert('Cart is empty. Please add items before sending to kitchen.');
       return;
     }
+    if (isPrinting) return; // Prevent duplicate clicks
+
+    setIsPrinting(true);
+    setPrintError(null);
 
     const kotNum = currentKotNumber || getNextKOTNumber();
+    const tokenNum = String(kotNum).replace('KOT-', '');
+
     const kotPayload = {
       type: 'KOT',
       kotNumber: kotNum,
+      tokenNumber: tokenNum,
       orderMode,
       customerName,
       tableNumber: '',
@@ -163,8 +179,23 @@ export default function App() {
 
     setCurrentKotNumber(kotNum);
     setKotTicket(kotPayload);
-    setIsKOTOpen(true);
-    // Note: Cart items remain in active cart for immediate SETTLE & PAY!
+
+    try {
+      await printDirectKOT(kotPayload);
+      setIsKOTOpen(true);
+    } catch (err) {
+      console.error('KOT direct print error:', err);
+      setPrintError({
+        message: err.message || 'Failed to print Kitchen KOT directly.',
+        receiptFailed: false,
+        kotFailed: true,
+        order: null,
+        kotTicket: kotPayload
+      });
+      setIsKOTOpen(true);
+    } finally {
+      setIsPrinting(false);
+    }
   };
 
   // Pending Orders Actions
@@ -246,7 +277,7 @@ export default function App() {
     }
   };
 
-  // Checkout & Payment Flow
+  // Checkout & Payment Flow (Sequential Direct Thermal Printing: Cash Receipt FIRST -> KOT SECOND)
   const handleOpenCheckout = (totals) => {
     if (!shift.isOpen) {
       alert('Shift is Closed! Please click "Open Shift" to start billing.');
@@ -256,10 +287,15 @@ export default function App() {
     setIsPaymentOpen(true);
   };
 
-  const handlePaymentComplete = (paymentDetails) => {
+  const handlePaymentComplete = async (paymentDetails) => {
     setIsPaymentOpen(false);
+    if (isPrinting) return; // Duplicate protection
+
+    setIsPrinting(true);
+    setPrintError(null);
 
     const tokenNum = currentKotNumber ? String(currentKotNumber).replace('KOT-', '') : String(Math.floor(200 + Math.random() * 50));
+    const kotNum = currentKotNumber || `KOT-${tokenNum}`;
 
     const orderData = {
       orderMode,
@@ -267,7 +303,7 @@ export default function App() {
       tableNumber: '',
       items: cartItems,
       tokenNumber: tokenNum,
-      kotNumber: currentKotNumber || `KOT-${tokenNum}`,
+      kotNumber: kotNum,
       subtotal: checkoutTotals.subtotal,
       tax: checkoutTotals.tax,
       discount: checkoutTotals.discount,
@@ -275,30 +311,95 @@ export default function App() {
       ...paymentDetails
     };
 
+    // 1. Save order to database (Guaranteed persistence!)
     const saved = saveOrder(orderData);
     setOrders(getOrders());
 
-    // Reset active cart after successful settlement
+    const kotPayload = {
+      type: 'KOT',
+      kotNumber: kotNum,
+      tokenNumber: tokenNum,
+      orderMode,
+      customerName,
+      tableNumber: '',
+      items: cartItems,
+      createdAt: saved.createdAt || new Date().toISOString()
+    };
+
+    // 2. Reset active cart
     setCartItems([]);
     setCustomerName('');
     setTableNumber('');
     setCurrentKotNumber(null);
 
-    // If settling a pending order, remove it from Pending Orders Queue
     if (activePendingId) {
       const updatedPendingList = deletePendingOrder(activePendingId);
       setPendingOrders(updatedPendingList);
       setActivePendingId(null);
     }
 
-    // Reset cart
-    setCartItems([]);
-    setCustomerName('');
-    setTableNumber('');
+    // 3. Execute Sequential Direct Thermal Printing (Cash Receipt FIRST -> Kitchen KOT SECOND)
+    try {
+      await printDirectBatchSequential(saved, kotPayload);
+      setCurrentOrderForReceipt(saved);
+      setIsReceiptOpen(true);
+    } catch (err) {
+      console.error('Sequential direct print failed:', err);
 
-    // Open Receipt
-    setCurrentOrderForReceipt(saved);
-    setIsReceiptOpen(true);
+      if (err.code === 'KOT_ONLY_FAILED') {
+        setPrintError({
+          message: err.message,
+          receiptFailed: false,
+          kotFailed: true,
+          order: saved,
+          kotTicket: kotPayload
+        });
+      } else {
+        setPrintError({
+          message: err.message || 'Direct thermal printing failed.',
+          receiptFailed: true,
+          kotFailed: true,
+          order: saved,
+          kotTicket: kotPayload
+        });
+      }
+
+      setCurrentOrderForReceipt(saved);
+      setIsReceiptOpen(true);
+    } finally {
+      setIsPrinting(false);
+    }
+  };
+
+  // Independent Order Reprint Handlers (Does NOT alter sales data or create new bills!)
+  const handleSelectOrderToReprint = async (order, type = 'RECEIPT') => {
+    if (isPrinting) return;
+    setIsPrinting(true);
+    setPrintError(null);
+
+    try {
+      if (type === 'KOT') {
+        const tokenNum = order.tokenNumber || (order.kotNumber ? String(order.kotNumber).replace('KOT-', '') : '215');
+        const kotPayload = {
+          type: 'KOT',
+          kotNumber: order.kotNumber || `KOT-${tokenNum}`,
+          tokenNumber: tokenNum,
+          orderMode: order.orderMode,
+          customerName: order.customerName,
+          items: order.items,
+          createdAt: order.createdAt
+        };
+        await printDirectKOT(kotPayload);
+        alert(`🍳 KOT for Order #${order.orderNumber} reprinted directly to thermal printer!`);
+      } else {
+        await printDirectReceipt(order);
+        alert(`🧾 Cash Receipt for Order #${order.orderNumber} reprinted directly to thermal printer!`);
+      }
+    } catch (err) {
+      alert(`Reprint Failed: ${err.message}`);
+    } finally {
+      setIsPrinting(false);
+    }
   };
 
   return (
@@ -353,8 +454,19 @@ export default function App() {
           </button>
         </div>
 
-        {/* Header Status & Shift Control Pills */}
+        {/* Header Status & Control Pills */}
         <div className="header-status-pills">
+          {/* Printer Configuration Button */}
+          <button
+            className="nav-tab-btn"
+            onClick={() => setIsPrinterSettingsOpen(true)}
+            style={{ background: 'rgba(99, 102, 241, 0.15)', color: 'var(--accent-indigo)', border: '1px solid rgba(99, 102, 241, 0.3)', fontWeight: 700 }}
+            title="Configure Direct Thermal Printer (Citizen / POS-80)"
+          >
+            <Printer size={16} />
+            <span>Printer Settings</span>
+          </button>
+
           {/* Shift Status Button */}
           {shift.isOpen ? (
             <button
@@ -399,6 +511,89 @@ export default function App() {
         </div>
       </header>
 
+      {/* Direct Thermal Printing Status / Retry Error Banner */}
+      {printError && (
+        <div style={{
+          background: 'rgba(244, 63, 94, 0.15)',
+          borderBottom: '1px solid rgba(244, 63, 94, 0.3)',
+          padding: '10px 20px',
+          color: '#ffffff',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          fontSize: '0.85rem'
+        }} className="no-print-interface">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <AlertTriangle size={18} style={{ color: 'var(--accent-rose)' }} />
+            <div>
+              <strong>Printing Alert:</strong> {printError.message}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px' }}>
+            {printError.order && printError.receiptFailed && (
+              <button
+                className="nav-tab-btn"
+                disabled={isPrinting}
+                onClick={async () => {
+                  setIsPrinting(true);
+                  try {
+                    await printDirectReceipt(printError.order);
+                    alert('Cash Receipt printed successfully!');
+                    setPrintError(prev => ({ ...prev, receiptFailed: false }));
+                  } catch (e) {
+                    alert(`Receipt retry failed: ${e.message}`);
+                  } finally {
+                    setIsPrinting(false);
+                  }
+                }}
+                style={{ background: 'var(--accent-indigo)', color: '#fff', padding: '4px 12px', fontSize: '0.8rem' }}
+              >
+                Retry Cash Receipt
+              </button>
+            )}
+
+            {printError.kotTicket && printError.kotFailed && (
+              <button
+                className="nav-tab-btn"
+                disabled={isPrinting}
+                onClick={async () => {
+                  setIsPrinting(true);
+                  try {
+                    await printDirectKOT(printError.kotTicket);
+                    alert('Kitchen KOT printed successfully!');
+                    setPrintError(prev => ({ ...prev, kotFailed: false }));
+                  } catch (e) {
+                    alert(`KOT retry failed: ${e.message}`);
+                  } finally {
+                    setIsPrinting(false);
+                  }
+                }}
+                style={{ background: 'var(--grad-amber)', color: '#fff', padding: '4px 12px', fontSize: '0.8rem' }}
+              >
+                Retry Kitchen KOT
+              </button>
+            )}
+
+            <button
+              className="nav-tab-btn"
+              onClick={() => setIsPrinterSettingsOpen(true)}
+              style={{ border: '1px solid var(--border-color)', padding: '4px 10px', fontSize: '0.8rem' }}
+            >
+              Printer Settings
+            </button>
+
+            <button
+              className="close-btn"
+              onClick={() => setPrintError(null)}
+              style={{ color: '#fff' }}
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Main View Area */}
       {activeTab === 'pos' && (
         <div className="pos-layout no-print-interface">
@@ -441,10 +636,7 @@ export default function App() {
       {activeTab === 'history' && (
         <OrderHistory
           orders={orders}
-          onSelectOrderToReprint={(order) => {
-            setCurrentOrderForReceipt(order);
-            setIsReceiptOpen(true);
-          }}
+          onSelectOrderToReprint={handleSelectOrderToReprint}
           onDeleteOrder={handleDeleteOrder}
         />
       )}
@@ -464,7 +656,13 @@ export default function App() {
         onAddProduct={handleAddNewProduct}
       />
 
-      {/* Kitchen Order Ticket (KOT) Modal & 80mm Thermal Print Engine */}
+      {/* Direct Thermal Printer Settings Modal */}
+      <PrinterSettingsModal
+        isOpen={isPrinterSettingsOpen}
+        onClose={() => setIsPrinterSettingsOpen(false)}
+      />
+
+      {/* Kitchen Order Ticket (KOT) Modal & Thermal Print Container */}
       <KOTReceiptModal
         isOpen={isKOTOpen}
         onClose={() => setIsKOTOpen(false)}
@@ -480,7 +678,7 @@ export default function App() {
         onTriggerZReport={handleTriggerZReport}
       />
 
-      {/* Day-End Z-Report Thermal Receipt Modal (Without GSTIN) */}
+      {/* Day-End Z-Report Thermal Receipt Modal */}
       <DayEndReceiptModal
         isOpen={isZReportOpen}
         onClose={() => setIsZReportOpen(false)}
@@ -495,7 +693,7 @@ export default function App() {
         onPaymentComplete={handlePaymentComplete}
       />
 
-      {/* Thermal 80mm Receipt Modal & Print Engine (Without GSTIN) */}
+      {/* Thermal 80mm Receipt Modal */}
       <ReceiptModal
         order={currentOrderForReceipt}
         isOpen={isReceiptOpen}
@@ -504,3 +702,4 @@ export default function App() {
     </div>
   );
 }
+

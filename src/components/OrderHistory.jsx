@@ -133,14 +133,27 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                       ₹{order.totalAmount.toFixed(2)}
                     </td>
                     <td style={{ padding: '12px', textAlign: 'center' }}>
-                      <button
-                        className="add-btn"
-                        style={{ padding: '4px 12px', fontSize: '0.75rem', margin: '0 auto' }}
-                        onClick={() => onSelectOrderToReprint(order)}
-                      >
-                        <Printer size={14} />
-                        <span>Reprint Receipt</span>
-                      </button>
+                      <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>
+                        <button
+                          className="add-btn"
+                          style={{ padding: '4px 10px', fontSize: '0.75rem' }}
+                          onClick={() => onSelectOrderToReprint(order, 'RECEIPT')}
+                          title="Reprint Cash Receipt ONLY"
+                        >
+                          <Printer size={13} />
+                          <span>Bill</span>
+                        </button>
+
+                        <button
+                          className="add-btn"
+                          style={{ padding: '4px 10px', fontSize: '0.75rem', background: 'var(--grad-amber)' }}
+                          onClick={() => onSelectOrderToReprint(order, 'KOT')}
+                          title="Reprint Kitchen KOT ONLY"
+                        >
+                          <Printer size={13} />
+                          <span>KOT</span>
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
