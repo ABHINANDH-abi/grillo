@@ -175,13 +175,18 @@ export default function App() {
 
     setCurrentKotNumber(kotNum);
     setKotTicket(kotPayload);
-    // Always open KOT modal immediately — printing happens in background
+    // Always open KOT modal immediately
     setIsKOTOpen(true);
 
-    // Try direct print in background (non-blocking)
-    printDirectKOT(kotPayload).catch(err => {
-      console.warn('Direct KOT print unavailable, browser print used:', err.message);
-    });
+    // Auto-print: try direct ESC/POS, always fallback to browser print
+    printDirectKOT(kotPayload)
+      .then(() => {
+        // Direct thermal printed — no dialog needed
+      })
+      .catch(() => {
+        // Service offline → browser print fallback
+        setTimeout(() => window.print(), 400);
+      });
   };
 
   // Pending Orders Actions
@@ -324,21 +329,16 @@ export default function App() {
     setCurrentOrderForReceipt(saved);
     setIsReceiptOpen(true);
 
-    // 4. Try direct thermal print in background (non-blocking)
-    // If print service is offline, the receipt modal auto-prints via browser as fallback
-    printDirectBatchSequential(saved, kotPayload).catch(err => {
-      console.warn('Direct print service unavailable, browser print fallback used:', err.message);
-      if (err.code === 'KOT_ONLY_FAILED') {
-        setPrintError({
-          message: 'Cash Receipt printed. Kitchen KOT failed — click Retry KOT.',
-          receiptFailed: false,
-          kotFailed: true,
-          order: saved,
-          kotTicket: kotPayload
-        });
-      }
-      // For full failure: receipt modal's useEffect will fire window.print() as browser fallback
-    });
+    // 4. Auto-print immediately (matches Orders section reprint behavior)
+    // Try direct ESC/POS first; always fallback to browser print so receipt prints every time
+    printDirectBatchSequential(saved, kotPayload)
+      .then(() => {
+        // Direct thermal printed successfully — no browser dialog needed
+      })
+      .catch(() => {
+        // Direct service offline → browser print fallback (same as Orders section)
+        setTimeout(() => window.print(), 400);
+      });
   };
 
   // Independent Order Reprint Handlers (Does NOT alter sales data or create new bills!)
