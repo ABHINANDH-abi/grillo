@@ -55,14 +55,32 @@ export function getOrders() {
   return JSON.parse(localStorage.getItem(DB_KEYS.ORDERS) || '[]');
 }
 
+// Monthly Bill Number Generator (resets on 1st of every month)
+export function getNextBillNumber() {
+  initDB();
+  const currentMonth = new Date().toISOString().slice(0, 7); // "YYYY-MM"
+  const lastBillMonth = localStorage.getItem('shawarma_pos_bill_last_month');
+
+  let current = Number(localStorage.getItem('shawarma_pos_bill_counter') || 0);
+
+  // If new month started (1st of month), reset bill counter to 0
+  if (lastBillMonth !== currentMonth) {
+    current = 0;
+    localStorage.setItem('shawarma_pos_bill_last_month', currentMonth);
+  }
+
+  const next = current + 1;
+  localStorage.setItem('shawarma_pos_bill_counter', next.toString());
+  return String(next);
+}
+
 export function saveOrder(orderData) {
   initDB();
   const orders = getOrders();
-  const nextSeq = orders.length + 1;
   const newOrder = {
     id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
-    orderNumber: orderData.orderNumber || `${86300 + nextSeq}`,
-    tokenNumber: orderData.tokenNumber || orderData.kotNumber ? String(orderData.kotNumber).replace('KOT-', '') : `${200 + nextSeq}`,
+    orderNumber: orderData.orderNumber || getNextBillNumber(),
+    tokenNumber: orderData.tokenNumber || (orderData.kotNumber ? String(orderData.kotNumber).replace('KOT-', '') : '1'),
     createdAt: new Date().toISOString(),
     cashier: orderData.cashier || 'biller',
     paymentStatus: 'PAID',
@@ -94,9 +112,10 @@ export function deleteOrder(orderId) {
 export function clearAllOrders() {
   initDB();
   localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify([]));
-  // Reset KOT counter to 0 so next token starts from 1
+  // Reset both KOT and Bill counters to 0 so next bill is #1 and next token is #1
   localStorage.setItem(DB_KEYS.KOT_COUNTER, '0');
-  addLog('WARN', 'DATABASE_PURGE', 'All sales and order history purged. Token/KOT counter reset to 1.');
+  localStorage.setItem('shawarma_pos_bill_counter', '0');
+  addLog('WARN', 'DATABASE_PURGE', 'All sales and order history purged. Bill No and Token/KOT counter reset to 1.');
   return [];
 }
 
@@ -315,6 +334,11 @@ export function openShift({ openingFloat, openedBy }) {
   initDB();
   const shiftId = `SFT-${Math.floor(1000 + Math.random() * 9000)}`;
   const openedAt = new Date().toISOString();
+  const todayStr = openedAt.slice(0, 10);
+
+  // Reset daily KOT/Token counter when opening a new shift / day's sale
+  localStorage.setItem(DB_KEYS.KOT_COUNTER, '0');
+  localStorage.setItem('shawarma_pos_kot_last_date', todayStr);
 
   const newShift = {
     isOpen: true,
@@ -326,7 +350,7 @@ export function openShift({ openingFloat, openedBy }) {
   };
 
   localStorage.setItem(DB_KEYS.SHIFT, JSON.stringify(newShift));
-  addLog('INFO', 'SHIFT_ENGINE', `Shift #${shiftId} OPENED by ${newShift.openedBy} with opening cash float ₹${newShift.openingFloat}.`);
+  addLog('INFO', 'SHIFT_ENGINE', `Shift #${shiftId} OPENED by ${newShift.openedBy} with opening cash float ₹${newShift.openingFloat}. Daily token counter reset to 1.`);
   return newShift;
 }
 
@@ -393,10 +417,20 @@ export function closeShift({ closingCashCounted, closedBy }) {
   return { success: true, closingSummary, shift: updatedShift };
 }
 
-// KOT Counter & Pending Orders operations
+// KOT Counter & Pending Orders operations (Resets every day)
 export function getNextKOTNumber() {
   initDB();
-  const current = Number(localStorage.getItem(DB_KEYS.KOT_COUNTER) || 0);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const lastKotDate = localStorage.getItem('shawarma_pos_kot_last_date');
+
+  let current = Number(localStorage.getItem(DB_KEYS.KOT_COUNTER) || 0);
+
+  // If a new day has started, reset daily token counter to 0
+  if (lastKotDate !== todayStr) {
+    current = 0;
+    localStorage.setItem('shawarma_pos_kot_last_date', todayStr);
+  }
+
   const next = current + 1;
   localStorage.setItem(DB_KEYS.KOT_COUNTER, next.toString());
   addLog('INFO', 'KOT_DISPATCH', `KOT Ticket #${next} generated for kitchen preparation.`);
