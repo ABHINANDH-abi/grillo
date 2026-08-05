@@ -320,17 +320,21 @@ export default function App() {
       setActivePendingId(null);
     }
 
-    // 3. ALWAYS open receipt modal immediately (billing complete)
-    setCurrentOrderForReceipt(saved);
-    setIsReceiptOpen(true);
-
-    // 4. Send Cash Receipt directly to thermal printer (EXACT SAME AS SEND TO KITCHEN)
-    printDirectReceipt(saved).then(() => {
-      // Print Kitchen KOT 300ms after receipt
-      setTimeout(() => {
-        printDirectKOT(kotPayload).catch(() => {});
-      }, 300);
-    }).catch(() => {});
+    // 3. Execute Direct Thermal Silent Printing (Cash Receipt FIRST -> Kitchen KOT SECOND)
+    // Matches Orders section reprint: prints silently to thermal printer with zero dialogs!
+    printDirectReceipt(saved)
+      .then(() => {
+        // Silent print succeeded! Print Kitchen KOT 300ms after receipt
+        setTimeout(() => {
+          printDirectKOT(kotPayload).catch(() => {});
+        }, 300);
+      })
+      .catch((err) => {
+        // If direct thermal print service is offline, open receipt modal as fallback
+        console.warn('Direct print service offline, opening browser print modal fallback:', err);
+        setCurrentOrderForReceipt(saved);
+        setIsReceiptOpen(true);
+      });
   };
 
   // Independent Order Reprint Handlers (Does NOT alter sales data or create new bills!)
