@@ -6,15 +6,17 @@ export default function ReceiptModal({
   isOpen,
   onClose
 }) {
-  if (!isOpen || !order) return null;
-
+  // ⚠️ All hooks MUST be before any early returns (Rules of Hooks)
   // Auto-print as soon as the receipt modal opens after payment
   useEffect(() => {
+    if (!isOpen || !order) return;
     const timer = setTimeout(() => {
       window.print();
-    }, 400);
+    }, 500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [isOpen, order]);
+
+  if (!isOpen || !order) return null;
 
   const handlePrint = () => {
     window.print();
