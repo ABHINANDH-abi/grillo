@@ -160,12 +160,16 @@ function formatCashReceiptEscPos(order) {
   // 2. Header
   addBytes(ESC, 0x61, 1); // Center align
   addBytes(GS, 0x21, 0x11); // Double width & double height
-  addStr("GRILL'O\n");
+  addStr("GRILLO'O\n");
   
   addBytes(GS, 0x21, 0x00); // Normal size
   addBytes(ESC, 0x45, 1); // Bold on
-  addStr("POLLICHATHU * AL FAHAM * SHAWARMA\n");
+  addStr("resto cafe\n");
   addBytes(ESC, 0x45, 0); // Bold off
+
+  addStr("Seaport-Airport Rd, Thrikkakara\n");
+  addStr("near HP petrol pump, Kalamassery\n");
+  addStr("Ernakulam, Kochi, Kerala - 682021\n");
 
   addLine("------------------------------------------------");
 

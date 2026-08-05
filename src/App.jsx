@@ -373,7 +373,9 @@ export default function App() {
           <div>
             <div className="brand-title">GRILLO SHAWARMA POS</div>
           </div>
-          <span className="brand-badge">PRO EDITION v2.4</span>
+          <span className="brand-badge" style={{ background: 'var(--grad-indigo)', color: '#fff', padding: '4px 10px', borderRadius: '20px', fontWeight: 800 }}>
+            v2.5 - ADDRESS & AUTO-PRINT READY
+          </span>
         </div>
 
         {/* Navigation Tabs */}

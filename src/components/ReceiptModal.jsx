@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Printer, X } from 'lucide-react';
 
 export default function ReceiptModal({
@@ -6,6 +6,15 @@ export default function ReceiptModal({
   isOpen,
   onClose
 }) {
+  // Auto-print as soon as the receipt modal mounts on screen
+  useEffect(() => {
+    if (!isOpen || !order) return;
+    const timer = setTimeout(() => {
+      window.print();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [isOpen, order]);
+
   if (!isOpen || !order) return null;
 
   const handlePrint = () => {
