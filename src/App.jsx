@@ -148,7 +148,7 @@ export default function App() {
     setCurrentKotNumber(null);
   };
 
-  // 1-Click Complete Billing & Printing Flow: Cash Receipt FIRST -> Kitchen KOT SECOND
+  // 1-Click Complete Billing & Dual Printing Flow: Cash Receipt FIRST -> Kitchen KOT SECOND
   const handleSendToKitchen = () => {
     if (!shift.isOpen) {
       alert('Shift is Closed! Please click "Open Shift" to start billing.');
@@ -159,10 +159,10 @@ export default function App() {
       return;
     }
 
-    // 1. Calculate totals
+    // 1. Calculate exact totals without tax (matches item prices 100%)
     const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-    const tax = Math.round(subtotal * 0.05 * 100) / 100;
-    const totalAmount = subtotal + tax;
+    const tax = 0;
+    const totalAmount = subtotal;
 
     const kotNum = currentKotNumber || getNextKOTNumber();
     const tokenNum = String(kotNum).replace('KOT-', '');
@@ -171,11 +171,11 @@ export default function App() {
       orderMode,
       customerName,
       tableNumber: '',
-      items: [...cartItems],
+      items: cartItems.map(item => ({ ...item })),
       tokenNumber: tokenNum,
       kotNumber: kotNum,
       subtotal,
-      tax,
+      tax: 0,
       discount: 0,
       totalAmount,
       paymentMethod: 'Cash'
@@ -192,11 +192,11 @@ export default function App() {
       orderMode,
       customerName,
       tableNumber: '',
-      items: [...cartItems],
+      items: cartItems.map(item => ({ ...item })),
       createdAt: saved.createdAt || new Date().toISOString()
     };
 
-    // 3. Reset active cart
+    // 3. Reset active cart immediately
     setCartItems([]);
     setCustomerName('');
     setTableNumber('');
@@ -209,11 +209,19 @@ export default function App() {
     }
 
     // 4. Sequential Silent Direct Thermal Print: Cash Receipt FIRST -> Kitchen KOT SECOND
-    printDirectBatchSequential(saved, kotPayload).catch((err) => {
-      console.warn('Direct thermal print offline, opening fallback modal:', err);
-      setCurrentOrderForReceipt(saved);
-      setIsReceiptOpen(true);
-    });
+    printDirectReceipt(saved)
+      .then(() => {
+        // Cash Receipt printed! Send Kitchen KOT 300ms later
+        setTimeout(() => {
+          printDirectKOT(kotPayload).catch(err => {
+            console.error('KOT print failed:', err);
+          });
+        }, 300);
+      })
+      .catch(err => {
+        console.error('Receipt print failed, attempting KOT anyway:', err);
+        printDirectKOT(kotPayload).catch(() => {});
+      });
   };
 
   // Pending Orders Actions
