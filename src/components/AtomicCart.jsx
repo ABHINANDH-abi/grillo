@@ -146,25 +146,15 @@ export default function AtomicCart({
             </button>
           </div>
         ) : (
-          <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+          <div style={{ marginTop: '10px' }}>
             <button
               className="checkout-btn"
               disabled={cartItems.length === 0}
               onClick={() => onSendToKitchen()}
-              style={{ flex: 1, background: 'var(--grad-amber)', boxShadow: '0 0 20px rgba(245, 158, 11, 0.35)', fontSize: '0.92rem', padding: '14px 10px' }}
+              style={{ width: '100%', background: 'var(--grad-indigo)', boxShadow: '0 0 25px rgba(99, 102, 241, 0.45)', fontSize: '1.05rem', padding: '16px', fontWeight: 800, gap: '10px' }}
             >
-              <ChefHat size={18} />
-              <span>SEND TO KITCHEN</span>
-            </button>
-
-            <button
-              className="checkout-btn"
-              disabled={cartItems.length === 0}
-              onClick={() => onCheckout({ subtotal, tax, discount, totalAmount })}
-              style={{ flex: 1, padding: '14px 10px', fontSize: '0.92rem' }}
-            >
-              <CreditCard size={18} />
-              <span>SETTLE & PAY</span>
+              <Printer size={20} />
+              <span>PRINT BILL & KOT</span>
             </button>
           </div>
         )}

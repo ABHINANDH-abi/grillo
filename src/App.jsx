@@ -148,19 +148,42 @@ export default function App() {
     setCurrentKotNumber(null);
   };
 
-  // KOT Flow (Send to Kitchen)
+  // 1-Click Complete Billing & Printing Flow: Cash Receipt FIRST -> Kitchen KOT SECOND
   const handleSendToKitchen = () => {
     if (!shift.isOpen) {
       alert('Shift is Closed! Please click "Open Shift" to start billing.');
       return;
     }
     if (cartItems.length === 0) {
-      alert('Cart is empty. Please add items before sending to kitchen.');
+      alert('Cart is empty. Please add items before printing bill.');
       return;
     }
 
+    // 1. Calculate totals
+    const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const tax = Math.round(subtotal * 0.05 * 100) / 100;
+    const totalAmount = subtotal + tax;
+
     const kotNum = currentKotNumber || getNextKOTNumber();
     const tokenNum = String(kotNum).replace('KOT-', '');
+
+    const orderData = {
+      orderMode,
+      customerName,
+      tableNumber: '',
+      items: [...cartItems],
+      tokenNumber: tokenNum,
+      kotNumber: kotNum,
+      subtotal,
+      tax,
+      discount: 0,
+      totalAmount,
+      paymentMethod: 'Cash'
+    };
+
+    // 2. Save order to database
+    const saved = saveOrder(orderData);
+    setOrders(getOrders());
 
     const kotPayload = {
       type: 'KOT',
@@ -169,19 +192,28 @@ export default function App() {
       orderMode,
       customerName,
       tableNumber: '',
-      items: cartItems,
-      createdAt: new Date().toISOString()
+      items: [...cartItems],
+      createdAt: saved.createdAt || new Date().toISOString()
     };
 
-    setCurrentKotNumber(kotNum);
-    setKotTicket(kotPayload);
-    setIsKOTOpen(true);
+    // 3. Reset active cart
+    setCartItems([]);
+    setCustomerName('');
+    setTableNumber('');
+    setCurrentKotNumber(null);
 
-    // ALWAYS auto-print immediately — guaranteed
-    setTimeout(() => window.print(), 500);
+    if (activePendingId) {
+      const updatedPendingList = deletePendingOrder(activePendingId);
+      setPendingOrders(updatedPendingList);
+      setActivePendingId(null);
+    }
 
-    // Also try direct ESC/POS in background (silently)
-    printDirectKOT(kotPayload).catch(() => {});
+    // 4. Sequential Silent Direct Thermal Print: Cash Receipt FIRST -> Kitchen KOT SECOND
+    printDirectBatchSequential(saved, kotPayload).catch((err) => {
+      console.warn('Direct thermal print offline, opening fallback modal:', err);
+      setCurrentOrderForReceipt(saved);
+      setIsReceiptOpen(true);
+    });
   };
 
   // Pending Orders Actions
