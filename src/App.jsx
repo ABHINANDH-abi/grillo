@@ -175,18 +175,13 @@ export default function App() {
 
     setCurrentKotNumber(kotNum);
     setKotTicket(kotPayload);
-    // Always open KOT modal immediately
     setIsKOTOpen(true);
 
-    // Auto-print: try direct ESC/POS, always fallback to browser print
-    printDirectKOT(kotPayload)
-      .then(() => {
-        // Direct thermal printed — no dialog needed
-      })
-      .catch(() => {
-        // Service offline → browser print fallback
-        setTimeout(() => window.print(), 400);
-      });
+    // ALWAYS auto-print immediately — guaranteed
+    setTimeout(() => window.print(), 500);
+
+    // Also try direct ESC/POS in background (silently)
+    printDirectKOT(kotPayload).catch(() => {});
   };
 
   // Pending Orders Actions
@@ -329,16 +324,11 @@ export default function App() {
     setCurrentOrderForReceipt(saved);
     setIsReceiptOpen(true);
 
-    // 4. Auto-print immediately (matches Orders section reprint behavior)
-    // Try direct ESC/POS first; always fallback to browser print so receipt prints every time
-    printDirectBatchSequential(saved, kotPayload)
-      .then(() => {
-        // Direct thermal printed successfully — no browser dialog needed
-      })
-      .catch(() => {
-        // Direct service offline → browser print fallback (same as Orders section)
-        setTimeout(() => window.print(), 400);
-      });
+    // 4. ALWAYS auto-print immediately — guaranteed, no waiting
+    setTimeout(() => window.print(), 500);
+
+    // 5. Also try direct ESC/POS service in background (silently)
+    printDirectBatchSequential(saved, kotPayload).catch(() => {});
   };
 
   // Independent Order Reprint Handlers (Does NOT alter sales data or create new bills!)
