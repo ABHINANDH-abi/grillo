@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Trash2, Plus, Minus, CreditCard, User, Hash, ChefHat } from 'lucide-react';
+import { ShoppingCart, Trash2, Plus, Minus, CreditCard, User, Hash, ChefHat, Printer } from 'lucide-react';
 
 export default function AtomicCart({
   cartItems,
