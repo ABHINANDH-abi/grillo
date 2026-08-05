@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { ChefHat, Printer, X, AlertTriangle, XCircle, PlusCircle } from 'lucide-react';
 
 export default function KOTReceiptModal({
@@ -6,15 +6,6 @@ export default function KOTReceiptModal({
   isOpen,
   onClose
 }) {
-  // Auto-print KOT immediately as soon as modal opens
-  useEffect(() => {
-    if (!isOpen || !kotTicket) return;
-    const timer = setTimeout(() => {
-      window.print();
-    }, 100);
-    return () => clearTimeout(timer);
-  }, [isOpen, kotTicket]);
-
   if (!isOpen || !kotTicket) return null;
 
   const type = kotTicket.type || 'KOT'; // 'KOT' | 'KOT_NEW_ITEMS' | 'CANCEL_ORDER' | 'CANCEL_ITEM'

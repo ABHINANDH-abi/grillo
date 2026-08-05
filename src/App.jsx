@@ -342,33 +342,30 @@ export default function App() {
   };
 
   // Independent Order Reprint Handlers (Does NOT alter sales data or create new bills!)
-  const handleSelectOrderToReprint = async (order, type = 'RECEIPT') => {
-    if (isPrinting) return;
-    setIsPrinting(true);
-    setPrintError(null);
-
-    try {
-      if (type === 'KOT') {
-        const tokenNum = order.tokenNumber || (order.kotNumber ? String(order.kotNumber).replace('KOT-', '') : '215');
-        const kotPayload = {
-          type: 'KOT',
-          kotNumber: order.kotNumber || `KOT-${tokenNum}`,
-          tokenNumber: tokenNum,
-          orderMode: order.orderMode,
-          customerName: order.customerName,
-          items: order.items,
-          createdAt: order.createdAt
-        };
-        await printDirectKOT(kotPayload);
-        alert(`🍳 KOT for Order #${order.orderNumber} reprinted directly to thermal printer!`);
-      } else {
-        await printDirectReceipt(order);
-        alert(`🧾 Cash Receipt for Order #${order.orderNumber} reprinted directly to thermal printer!`);
-      }
-    } catch (err) {
-      alert(`Reprint Failed: ${err.message}`);
-    } finally {
-      setIsPrinting(false);
+  const handleSelectOrderToReprint = (order, type = 'RECEIPT') => {
+    if (type === 'KOT') {
+      const tokenNum = order.tokenNumber || (order.kotNumber ? String(order.kotNumber).replace('KOT-', '') : '215');
+      const kotPayload = {
+        type: 'KOT',
+        kotNumber: order.kotNumber || `KOT-${tokenNum}`,
+        tokenNumber: tokenNum,
+        orderMode: order.orderMode,
+        customerName: order.customerName,
+        items: order.items,
+        createdAt: order.createdAt
+      };
+      // Try direct print; if offline, open KOT modal (browser print fallback)
+      setKotTicket(kotPayload);
+      printDirectKOT(kotPayload).catch(() => {
+        setIsKOTOpen(true);
+      });
+    } else {
+      // Try direct print; if offline, open receipt modal (browser print fallback)
+      setCurrentOrderForReceipt(order);
+      printDirectReceipt(order).catch(() => {
+        setIsReceiptOpen(true);
+        setTimeout(() => window.print(), 300);
+      });
     }
   };
 
