@@ -46,14 +46,33 @@ export default function ReceiptModal({
 
           <div className="modal-body" style={{ background: '#ffffff', color: '#000000', padding: '20px', fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '0.85rem', overflowY: 'auto', flex: 1, maxHeight: 'calc(90vh - 130px)' }}>
             {/* Header & Logo: 5x3 Logo on top, 8x3 GRILL'O text under */}
-            <div style={{ textAlign: 'center', marginBottom: '8px', fontFamily: "'Arial Black', Arial, sans-serif" }}>
-              <img src="/grillo-logo.svg" alt="Grillo Logo" style={{ height: '70px', margin: '0 auto 2px auto', display: 'block' }} />
-              <h2 style={{ fontSize: '1.5rem', fontWeight: '900', fontStyle: 'italic', textTransform: 'uppercase', margin: '2px 0 0 0', letterSpacing: '1px', color: '#000000' }}>
-                GRILL'O
-              </h2>
-              <div style={{ fontSize: '0.68rem', fontWeight: '900', color: '#000000', marginTop: '2px', letterSpacing: '0.8px', wordSpacing: '2px' }}>
-                POLLICHATHU &bull; AL FAHAM &bull; SHAWARMA
-              </div>
+            <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" style={{ width: '100%', maxWidth: '280px', height: 'auto', display: 'block', margin: '0 auto' }}>
+                {/* 5x3 CIRCULAR EMBLEM LOGO (TOP) */}
+                <g transform="translate(50, 0)">
+                  <circle cx="150" cy="58" r="52" fill="none" stroke="#000000" strokeWidth="6"/>
+                  <circle cx="150" cy="58" r="44" fill="none" stroke="#000000" strokeWidth="2.5"/>
+                  <line x1="122" y1="36" x2="122" y2="80" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+                  <line x1="133" y1="25" x2="133" y2="91" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+                  <line x1="144" y1="20" x2="144" y2="96" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+                  <line x1="156" y1="20" x2="156" y2="96" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+                  <line x1="167" y1="25" x2="167" y2="91" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+                  <line x1="178" y1="36" x2="178" y2="80" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+                  <text x="150" y="66" fontFamily="'Brush Script MT', 'Comic Sans MS', cursive, sans-serif" fontSize="38" fontWeight="900" fontStyle="italic" fill="#000000" textAnchor="middle">Grillo</text>
+                  <rect x="98" y="98" width="104" height="20" rx="10" fill="#000000"/>
+                  <text x="150" y="112" fontFamily="'Arial Black', sans-serif" fontSize="10" fontWeight="900" fill="#ffffff" textAnchor="middle" letterSpacing="1.2">SINCE 2015</text>
+                </g>
+                {/* 8x3 GRILL'O TEXT (BELOW LOGO) */}
+                <text x="200" y="186" fontFamily="'Arial Black', 'Impact', sans-serif" fontSize="58" fontWeight="900" fontStyle="italic" fill="#000000" textAnchor="middle" letterSpacing="2">GRILL'O</text>
+                <g transform="translate(0, 204)">
+                  <rect x="20" y="0" width="112" height="24" rx="12" fill="#000000"/>
+                  <text x="76" y="16" fontFamily="'Arial Black', sans-serif" fontSize="10" fontWeight="900" fill="#ffffff" textAnchor="middle" letterSpacing="0.5">POLLICHATHU</text>
+                  <rect x="144" y="0" width="112" height="24" rx="12" fill="#000000"/>
+                  <text x="200" y="16" fontFamily="'Arial Black', sans-serif" fontSize="10" fontWeight="900" fill="#ffffff" textAnchor="middle" letterSpacing="0.5">AL FAHAM</text>
+                  <rect x="268" y="0" width="112" height="24" rx="12" fill="#000000"/>
+                  <text x="324" y="16" fontFamily="'Arial Black', sans-serif" fontSize="10" fontWeight="900" fill="#ffffff" textAnchor="middle" letterSpacing="0.5">SHAWARMA</text>
+                </g>
+              </svg>
             </div>
 
             <div style={{ borderTop: '2px solid #000000', margin: '6px 0' }} />
@@ -153,13 +172,32 @@ export default function ReceiptModal({
       {/* Hidden Thermal Print Container for Citizen CT-D150 Windows Direct Print Pipeline */}
       <div className="thermal-receipt-print-wrapper">
         <div className="thermal-header">
-          <img src="/grillo-logo.svg" alt="Grillo Logo" className="thermal-logo" style={{ maxHeight: '22mm', width: 'auto' }} />
-          <div className="thermal-title" style={{ fontFamily: "'Arial Black', 'Impact', sans-serif", fontSize: '20px', fontStyle: 'italic', fontWeight: '900', color: '#000000', margin: '2px 0 0 0' }}>
-            GRILL'O
-          </div>
-          <div className="thermal-subtitle" style={{ fontFamily: "'Arial Black', sans-serif", fontSize: '9.5px', fontWeight: '900', color: '#000000', letterSpacing: '0.5px', marginTop: '1px' }}>
-            POLLICHATHU &bull; AL FAHAM &bull; SHAWARMA
-          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" style={{ width: '100%', maxWidth: '60mm', height: 'auto', display: 'block', margin: '0 auto' }}>
+            {/* 5x3 CIRCULAR EMBLEM LOGO (TOP) */}
+            <g transform="translate(50, 0)">
+              <circle cx="150" cy="58" r="52" fill="none" stroke="#000000" strokeWidth="6"/>
+              <circle cx="150" cy="58" r="44" fill="none" stroke="#000000" strokeWidth="2.5"/>
+              <line x1="122" y1="36" x2="122" y2="80" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+              <line x1="133" y1="25" x2="133" y2="91" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+              <line x1="144" y1="20" x2="144" y2="96" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+              <line x1="156" y1="20" x2="156" y2="96" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+              <line x1="167" y1="25" x2="167" y2="91" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+              <line x1="178" y1="36" x2="178" y2="80" stroke="#000000" strokeWidth="3" strokeLinecap="round"/>
+              <text x="150" y="66" fontFamily="'Brush Script MT', 'Comic Sans MS', cursive, sans-serif" fontSize="38" fontWeight="900" fontStyle="italic" fill="#000000" textAnchor="middle">Grillo</text>
+              <rect x="98" y="98" width="104" height="20" rx="10" fill="#000000"/>
+              <text x="150" y="112" fontFamily="'Arial Black', sans-serif" fontSize="10" fontWeight="900" fill="#ffffff" textAnchor="middle" letterSpacing="1.2">SINCE 2015</text>
+            </g>
+            {/* 8x3 GRILL'O TEXT (BELOW LOGO) */}
+            <text x="200" y="186" fontFamily="'Arial Black', 'Impact', sans-serif" fontSize="58" fontWeight="900" fontStyle="italic" fill="#000000" textAnchor="middle" letterSpacing="2">GRILL'O</text>
+            <g transform="translate(0, 204)">
+              <rect x="20" y="0" width="112" height="24" rx="12" fill="#000000"/>
+              <text x="76" y="16" fontFamily="'Arial Black', sans-serif" fontSize="10" fontWeight="900" fill="#ffffff" textAnchor="middle" letterSpacing="0.5">POLLICHATHU</text>
+              <rect x="144" y="0" width="112" height="24" rx="12" fill="#000000"/>
+              <text x="200" y="16" fontFamily="'Arial Black', sans-serif" fontSize="10" fontWeight="900" fill="#ffffff" textAnchor="middle" letterSpacing="0.5">AL FAHAM</text>
+              <rect x="268" y="0" width="112" height="24" rx="12" fill="#000000"/>
+              <text x="324" y="16" fontFamily="'Arial Black', sans-serif" fontSize="10" fontWeight="900" fill="#ffffff" textAnchor="middle" letterSpacing="0.5">SHAWARMA</text>
+            </g>
+          </svg>
         </div>
 
         <div className="receipt-divider" />

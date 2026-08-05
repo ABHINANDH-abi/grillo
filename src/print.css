@@ -38,12 +38,18 @@
     box-sizing: border-box !important;
   }
 
+  .thermal-header svg {
+    display: block !important;
+    margin: 0 auto !important;
+    max-width: 60mm !important;
+    height: auto !important;
+  }
+
   .thermal-logo {
     display: block !important;
     margin: 0 auto 4px auto !important;
-    max-width: 50mm !important;
+    max-width: 55mm !important;
     height: auto !important;
-    filter: grayscale(100%) contrast(250%) !important;
   }
 
   .thermal-header {
