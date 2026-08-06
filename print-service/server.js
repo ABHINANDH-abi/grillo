@@ -266,9 +266,16 @@ function formatCashReceiptEscPos(order) {
 
   addLine("------------------------------------------------");
 
-  // 6. Subtotal & Totals
+  // 6. Subtotal & Discount
   const subTotalStr = Number(order.subtotal || order.totalAmount || 0).toFixed(2);
   addLine(`Total Qty: ${String(totalQty).padEnd(10)} Sub Total: Rs. ${subTotalStr}`);
+
+  if (order.discount && Number(order.discount) > 0) {
+    const discStr = Number(order.discount).toFixed(2);
+    const discTypeLabel = order.discountType === 'PERCENT' ? `Discount (${order.discountValue || ''}%):` : 'Discount (Flat):';
+    addLine(`${discTypeLabel.padEnd(25)}  - Rs. ${discStr}`);
+  }
+
   addLine("================================================");
 
   // 7. Grand Total (Centered & Large)
