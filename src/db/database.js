@@ -19,6 +19,29 @@ export function initDB() {
 
   if (!localStorage.getItem(DB_KEYS.ORDERS)) {
     localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify([]));
+  } else {
+    try {
+      const storedOrders = JSON.parse(localStorage.getItem(DB_KEYS.ORDERS) || '[]');
+      let wasHealed = false;
+      const healedOrders = storedOrders.map((o, idx) => {
+        let changed = false;
+        if (!o.orderNumber) {
+          o.orderNumber = String(storedOrders.length - idx);
+          changed = true;
+        }
+        if (!o.createdAt) {
+          o.createdAt = new Date().toISOString();
+          changed = true;
+        }
+        if (changed) wasHealed = true;
+        return o;
+      });
+      if (wasHealed) {
+        localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify(healedOrders));
+      }
+    } catch (e) {
+      console.warn('Auto-heal failed:', e);
+    }
   }
 
   if (!localStorage.getItem(DB_KEYS.LOGS)) {
@@ -96,13 +119,13 @@ export function saveOrder(orderData) {
 
   // Create a new order
   const newOrder = {
-    id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
-    orderNumber: orderData.orderNumber || getNextBillNumber(),
-    tokenNumber: orderData.tokenNumber || (orderData.kotNumber ? String(orderData.kotNumber).replace('KOT-', '') : '1'),
-    createdAt: new Date().toISOString(),
     cashier: orderData.cashier || 'biller',
     paymentStatus: 'PAID',
-    ...orderData
+    ...orderData,
+    id: orderData.id || `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
+    orderNumber: orderData.orderNumber || getNextBillNumber(),
+    tokenNumber: orderData.tokenNumber || (orderData.kotNumber ? String(orderData.kotNumber).replace('KOT-', '') : '1'),
+    createdAt: orderData.createdAt || new Date().toISOString()
   };
   orders.unshift(newOrder);
   localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify(orders));
