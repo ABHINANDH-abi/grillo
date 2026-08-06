@@ -227,12 +227,37 @@ function formatCashReceiptEscPos(order) {
     for (let item of order.items) {
       const qty = item.quantity || 1;
       totalQty += qty;
-      const name = item.name.length > 23 ? item.name.substring(0, 23) : item.name.padEnd(23);
+
       const qtyStr = String(qty).padStart(5);
       const priceStr = Number(item.price).toFixed(2).padStart(8);
-      const amtStr = (item.price * qty).toFixed(2).padStart(9);
+      const amtStr = (Number(item.price) * qty).toFixed(2).padStart(9);
 
-      addLine(`${name} ${qtyStr} ${priceStr} ${amtStr}`);
+      // Word wrapping for item name (23 characters per column line)
+      const nameLines = [];
+      const words = (item.name || '').split(' ');
+      let currLine = '';
+      words.forEach(w => {
+        if ((currLine + (currLine ? ' ' : '') + w).length <= 23) {
+          currLine += (currLine ? ' ' : '') + w;
+        } else {
+          if (currLine) nameLines.push(currLine.padEnd(23));
+          currLine = w;
+          while (currLine.length > 23) {
+            nameLines.push(currLine.substring(0, 23));
+            currLine = currLine.substring(23);
+          }
+        }
+      });
+      if (currLine) nameLines.push(currLine.padEnd(23));
+
+      // Line 1: first 23 chars of name + Qty + Price + Amount
+      addLine(`${nameLines[0]} ${qtyStr} ${priceStr} ${amtStr}`);
+
+      // Lines 2+: continuation of long item name
+      for (let k = 1; k < nameLines.length; k++) {
+        addLine(nameLines[k].trim());
+      }
+
       if (item.notes) {
         addLine(`  * ${item.notes}`);
       }
