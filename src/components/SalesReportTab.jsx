@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   TrendingUp, Calendar, DollarSign, ShoppingBag, PieChart,
-  BarChart3, Award, Download, Printer, Filter, ArrowUpRight, Trash2, Tag
+  BarChart3, Award, Download, Printer, Filter, ArrowUpRight, Trash2, Tag, AlertTriangle
 } from 'lucide-react';
 
 export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentMethod }) {
