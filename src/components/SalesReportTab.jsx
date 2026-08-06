@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   TrendingUp, Calendar, DollarSign, ShoppingBag, PieChart,
-  BarChart3, Award, Download, Printer, Filter, ArrowUpRight, Trash2
+  BarChart3, Award, Download, Printer, Filter, ArrowUpRight, Trash2, Tag
 } from 'lucide-react';
 
 export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentMethod }) {
@@ -185,7 +185,17 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
 
         <div className="admin-card" style={{ gap: '6px' }}>
           <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <PieChart size={16} style={{ color: 'var(--accent-emerald)' }} /> Payment Channel Mix
+            <Tag size={16} style={{ color: 'var(--accent-rose)' }} /> Total Discounts
+          </span>
+          <div style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--accent-rose)', fontFamily: 'var(--font-mono)' }}>
+            ₹{totalDiscounts.toFixed(2)}
+          </div>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Applied across orders</span>
+        </div>
+
+        <div className="admin-card" style={{ gap: '6px' }}>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <PieChart size={16} style={{ color: 'var(--accent-emerald)' }} /> Payment Mix
           </span>
           <div style={{ fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: '2px', fontFamily: 'var(--font-mono)' }}>
             <div>Cash: ₹{paymentStats.Cash.toFixed(0)}</div>

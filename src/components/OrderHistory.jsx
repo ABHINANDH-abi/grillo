@@ -146,8 +146,13 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                         <option value="Card" style={{ background: '#1e293b', color: '#fff' }}>💳 Card</option>
                       </select>
                     </td>
-                    <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: 'var(--accent-gold)' }}>
-                      ₹{order.totalAmount.toFixed(2)}
+                    <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>
+                      <div style={{ color: 'var(--accent-gold)' }}>₹{order.totalAmount.toFixed(2)}</div>
+                      {order.discount > 0 && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--accent-rose)', fontWeight: 600 }}>
+                          Disc: -₹{Number(order.discount).toFixed(2)}
+                        </div>
+                      )}
                     </td>
                     <td style={{ padding: '12px', textAlign: 'center' }}>
                       <div style={{ display: 'flex', gap: '6px', justifyContent: 'center' }}>

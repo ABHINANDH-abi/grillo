@@ -150,7 +150,7 @@ export default function App() {
   };
 
   // 1-Click Complete Billing & Dual Printing Flow: Cash Receipt FIRST -> Kitchen KOT SECOND
-  const handleSendToKitchen = (selectedMethod = 'Cash') => {
+  const handleSendToKitchen = (selectedMethod = 'Cash', discountDetails = {}) => {
     if (!shift.isOpen) {
       alert('Shift is Closed! Please click "Open Shift" to start billing.');
       return;
@@ -160,10 +160,11 @@ export default function App() {
       return;
     }
 
-    // 1. Calculate exact totals without tax (matches item prices 100%)
+    // 1. Calculate subtotal and discount
     const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const discount = Number(discountDetails.discount || 0);
+    const totalAmount = Math.max(0, subtotal - discount);
     const tax = 0;
-    const totalAmount = subtotal;
 
     const kotNum = currentKotNumber || getNextKOTNumber();
     const tokenNum = String(kotNum).replace('KOT-', '');
@@ -177,7 +178,9 @@ export default function App() {
       kotNumber: kotNum,
       subtotal,
       tax: 0,
-      discount: 0,
+      discount,
+      discountType: discountDetails.discountType || 'PERCENT',
+      discountValue: discountDetails.discountValue || 0,
       totalAmount,
       paymentMethod: typeof selectedMethod === 'string' ? selectedMethod : 'Cash'
     };

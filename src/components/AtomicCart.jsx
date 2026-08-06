@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingCart, Trash2, Plus, Minus, CreditCard, User, Hash, ChefHat, Printer } from 'lucide-react';
+import { ShoppingCart, Trash2, Plus, Minus, CreditCard, User, Hash, ChefHat, Printer, Tag } from 'lucide-react';
 
 export default function AtomicCart({
   cartItems,
@@ -18,13 +18,22 @@ export default function AtomicCart({
   isShiftOpen,
   onOpenShiftModal
 }) {
-  const [discountPercent, setDiscountPercent] = useState(0);
+  const [discountType, setDiscountType] = useState('PERCENT'); // 'PERCENT' | 'FLAT'
+  const [discountInput, setDiscountInput] = useState('');
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('Cash'); // 'Cash' | 'UPI' | 'Card'
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const tax = 0;
-  const discount = (subtotal * discountPercent) / 100;
-  const totalAmount = Math.max(0, subtotal - discount);
+
+  const numVal = Math.max(0, parseFloat(discountInput) || 0);
+  let discountAmount = 0;
+  if (discountType === 'PERCENT') {
+    discountAmount = (subtotal * numVal) / 100;
+  } else {
+    discountAmount = numVal;
+  }
+  discountAmount = Math.min(subtotal, Math.max(0, discountAmount));
+  const totalAmount = Math.max(0, subtotal - discountAmount);
 
   return (
     <div className="cart-sidebar">
@@ -117,14 +126,94 @@ export default function AtomicCart({
 
       {/* Summary Footer */}
       <div className="cart-summary">
+        {/* Interactive Discount Control Panel */}
+        <div style={{ background: 'var(--bg-primary)', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)', marginBottom: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <Tag size={14} className="text-amber-500" /> Apply Discount
+            </span>
+            {discountAmount > 0 && (
+              <span style={{ fontSize: '0.8rem', fontWeight: 800, color: 'var(--accent-rose)' }}>
+                -₹{discountAmount.toFixed(2)} ({discountType === 'PERCENT' ? `${numVal}%` : 'Flat ₹'})
+              </span>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <button
+              type="button"
+              onClick={() => setDiscountType('PERCENT')}
+              style={{
+                padding: '6px 10px',
+                fontSize: '0.78rem',
+                fontWeight: '800',
+                borderRadius: 'var(--radius-sm)',
+                border: discountType === 'PERCENT' ? '2px solid var(--accent-indigo)' : '1px solid var(--border-color)',
+                background: discountType === 'PERCENT' ? 'rgba(99, 102, 241, 0.25)' : 'var(--bg-card)',
+                color: discountType === 'PERCENT' ? '#ffffff' : 'var(--text-muted)',
+                cursor: 'pointer'
+              }}
+            >
+              % Off
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setDiscountType('FLAT')}
+              style={{
+                padding: '6px 10px',
+                fontSize: '0.78rem',
+                fontWeight: '800',
+                borderRadius: 'var(--radius-sm)',
+                border: discountType === 'FLAT' ? '2px solid var(--accent-indigo)' : '1px solid var(--border-color)',
+                background: discountType === 'FLAT' ? 'rgba(99, 102, 241, 0.25)' : 'var(--bg-card)',
+                color: discountType === 'FLAT' ? '#ffffff' : 'var(--text-muted)',
+                cursor: 'pointer'
+              }}
+            >
+              ₹ Off
+            </button>
+
+            <input
+              type="number"
+              min="0"
+              placeholder={discountType === 'PERCENT' ? 'Discount %' : 'Discount ₹'}
+              value={discountInput}
+              onChange={(e) => setDiscountInput(e.target.value)}
+              style={{
+                flex: 1,
+                padding: '6px 10px',
+                fontSize: '0.85rem',
+                fontWeight: '700',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid var(--border-color)',
+                background: 'var(--bg-card)',
+                color: '#ffffff',
+                outline: 'none'
+              }}
+            />
+
+            {discountInput && (
+              <button
+                type="button"
+                onClick={() => setDiscountInput('')}
+                style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '1rem', padding: '0 4px' }}
+                title="Clear discount"
+              >
+                &times;
+              </button>
+            )}
+          </div>
+        </div>
+
         <div className="summary-row">
           <span>Subtotal</span>
           <span style={{ fontFamily: 'var(--font-mono)' }}>₹{subtotal.toFixed(2)}</span>
         </div>
-        {discount > 0 && (
-          <div className="summary-row" style={{ color: 'var(--status-success)' }}>
-            <span>Discount ({discountPercent}%)</span>
-            <span style={{ fontFamily: 'var(--font-mono)' }}>-₹{discount.toFixed(2)}</span>
+        {discountAmount > 0 && (
+          <div className="summary-row" style={{ color: 'var(--accent-rose)' }}>
+            <span>Discount ({discountType === 'PERCENT' ? `${numVal}%` : 'Flat ₹'})</span>
+            <span style={{ fontFamily: 'var(--font-mono)' }}>-₹{discountAmount.toFixed(2)}</span>
           </div>
         )}
 
@@ -181,7 +270,11 @@ export default function AtomicCart({
             <button
               className="checkout-btn"
               disabled={cartItems.length === 0}
-              onClick={() => onSendToKitchen(selectedPaymentMethod)}
+              onClick={() => onSendToKitchen(selectedPaymentMethod, {
+                discount: discountAmount,
+                discountType,
+                discountValue: numVal
+              })}
               style={{ width: '100%', background: 'var(--grad-indigo)', boxShadow: '0 0 25px rgba(99, 102, 241, 0.45)', fontSize: '1.05rem', padding: '16px', fontWeight: 800, gap: '10px' }}
             >
               <Printer size={20} />
