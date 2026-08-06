@@ -161,9 +161,18 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                         value={order.paymentMethod || 'Cash'}
                         onChange={(e) => onUpdatePaymentMethod && onUpdatePaymentMethod(order.id, e.target.value)}
                         style={{
-                          background: order.paymentMethod === 'Cash' ? 'rgba(34, 197, 94, 0.2)' : order.paymentMethod === 'UPI' ? 'rgba(168, 85, 247, 0.2)' : 'rgba(59, 130, 246, 0.2)',
-                          color: order.paymentMethod === 'Cash' ? '#4ade80' : order.paymentMethod === 'UPI' ? '#c084fc' : '#60a5fa',
-                          border: order.paymentMethod === 'Cash' ? '1px solid rgba(74, 222, 128, 0.4)' : order.paymentMethod === 'UPI' ? '1px solid rgba(192, 132, 252, 0.4)' : '1px solid rgba(96, 165, 250, 0.4)',
+                          background: order.paymentMethod === 'Cash' ? 'rgba(34, 197, 94, 0.2)'
+                            : order.paymentMethod === 'UPI' ? 'rgba(168, 85, 247, 0.2)'
+                            : order.paymentMethod === 'Card' ? 'rgba(59, 130, 246, 0.2)'
+                            : 'rgba(244, 63, 94, 0.2)',
+                          color: order.paymentMethod === 'Cash' ? '#4ade80'
+                            : order.paymentMethod === 'UPI' ? '#c084fc'
+                            : order.paymentMethod === 'Card' ? '#60a5fa'
+                            : '#f87171',
+                          border: order.paymentMethod === 'Cash' ? '1px solid rgba(74, 222, 128, 0.4)'
+                            : order.paymentMethod === 'UPI' ? '1px solid rgba(192, 132, 252, 0.4)'
+                            : order.paymentMethod === 'Card' ? '1px solid rgba(96, 165, 250, 0.4)'
+                            : '1px solid rgba(244, 63, 94, 0.5)',
                           borderRadius: '6px',
                           padding: '4px 8px',
                           fontSize: '0.8rem',
@@ -176,6 +185,7 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                         <option value="Cash" style={{ background: '#1e293b', color: '#fff' }}>💵 Cash</option>
                         <option value="UPI" style={{ background: '#1e293b', color: '#fff' }}>📱 UPI</option>
                         <option value="Card" style={{ background: '#1e293b', color: '#fff' }}>💳 Card</option>
+                        <option value="Not Paid" style={{ background: '#1e293b', color: '#f87171' }}>⏳ Not Paid</option>
                       </select>
                     </td>
 

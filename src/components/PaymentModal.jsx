@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Banknote, QrCode, CreditCard, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import { X, Banknote, QrCode, CreditCard, CheckCircle2, AlertCircle, RefreshCw, Clock } from 'lucide-react';
 import QRCode from 'qrcode';
 import confetti from 'canvas-confetti';
 
@@ -11,7 +11,7 @@ export default function PaymentModal({
 }) {
   if (!isOpen) return null;
 
-  const [paymentMethod, setPaymentMethod] = useState('Cash'); // 'Cash' | 'UPI' | 'Card'
+  const [paymentMethod, setPaymentMethod] = useState('Cash'); // 'Cash' | 'UPI' | 'Card' | 'Not Paid'
   const [cashTendered, setCashTendered] = useState(totals.totalAmount);
   const [upiQrUrl, setUpiQrUrl] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -114,6 +114,15 @@ export default function PaymentModal({
               <CreditCard size={22} />
               <span>Card Terminal</span>
             </button>
+
+            <button
+              className={`payment-tab-btn ${paymentMethod === 'Not Paid' ? 'active' : ''}`}
+              onClick={() => setPaymentMethod('Not Paid')}
+              style={{ borderColor: paymentMethod === 'Not Paid' ? '#f43f5e' : undefined, color: paymentMethod === 'Not Paid' ? '#f43f5e' : undefined }}
+            >
+              <Clock size={22} />
+              <span>Not Paid</span>
+            </button>
           </div>
 
           {/* Cash Payment Mode Content */}
@@ -213,6 +222,37 @@ export default function PaymentModal({
                   <span>Processing Card Authorization...</span>
                 </div>
               )}
+            </div>
+          )}
+          {/* Not Paid Mode Content */}
+          {paymentMethod === 'Not Paid' && (
+            <div className="cash-calculator" style={{ textAlign: 'center' }}>
+              <div style={{
+                padding: '24px',
+                background: 'rgba(244, 63, 94, 0.08)',
+                border: '1px solid rgba(244, 63, 94, 0.3)',
+                borderRadius: 'var(--radius-md)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '10px'
+              }}>
+                <Clock size={40} style={{ color: '#f43f5e' }} />
+                <h4 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#f43f5e' }}>Bill Without Payment</h4>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                  This will print the bill and save the order as <strong style={{ color: '#f43f5e' }}>Not Paid</strong>.<br />
+                  You can later change the payment to Cash / UPI / Card from the <strong>Orders</strong> section.
+                </p>
+              </div>
+              <button
+                className="checkout-btn"
+                disabled={isProcessing}
+                onClick={() => handleCompletePayment()}
+                style={{ marginTop: '12px', background: 'linear-gradient(135deg, #be123c, #f43f5e)' }}
+              >
+                {isProcessing ? <RefreshCw className="spin" size={18} /> : <Clock size={18} />}
+                <span>Print Bill &amp; Mark as Not Paid</span>
+              </button>
             </div>
           )}
         </div>

@@ -39,7 +39,7 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
   const paymentStats = filteredOrders.reduce((acc, o) => {
     acc[o.paymentMethod] = (acc[o.paymentMethod] || 0) + (o.totalAmount || 0);
     return acc;
-  }, { Cash: 0, UPI: 0, Card: 0 });
+  }, { Cash: 0, UPI: 0, Card: 0, 'Not Paid': 0 });
 
   // Order Mode / Channel Breakdown (Dine-In, Delivery, Swiggy, Zomato)
   const ORDER_MODES = [
@@ -215,6 +215,9 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
             <div>Cash: ₹{paymentStats.Cash.toFixed(0)}</div>
             <div>UPI: ₹{paymentStats.UPI.toFixed(0)}</div>
             <div>Card: ₹{paymentStats.Card.toFixed(0)}</div>
+            {paymentStats['Not Paid'] > 0 && (
+              <div style={{ color: '#f87171', fontWeight: 700 }}>Not Paid: ₹{paymentStats['Not Paid'].toFixed(0)}</div>
+            )}
           </div>
         </div>
       </div>
@@ -401,7 +404,7 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
           </div>
 
           <div style={{ display: 'flex', gap: '8px' }}>
-            {['ALL', 'Cash', 'UPI', 'Card'].map(pm => (
+            {['ALL', 'Cash', 'UPI', 'Card', 'Not Paid'].map(pm => (
               <button
                 key={pm}
                 className={`nav-tab-btn ${paymentFilter === pm ? 'active' : ''}`}
@@ -450,9 +453,18 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
                         value={order.paymentMethod || 'Cash'}
                         onChange={(e) => onUpdatePaymentMethod && onUpdatePaymentMethod(order.id, e.target.value)}
                         style={{
-                          background: order.paymentMethod === 'Cash' ? 'rgba(34, 197, 94, 0.2)' : order.paymentMethod === 'UPI' ? 'rgba(168, 85, 247, 0.2)' : 'rgba(59, 130, 246, 0.2)',
-                          color: order.paymentMethod === 'Cash' ? '#4ade80' : order.paymentMethod === 'UPI' ? '#c084fc' : '#60a5fa',
-                          border: order.paymentMethod === 'Cash' ? '1px solid rgba(74, 222, 128, 0.4)' : order.paymentMethod === 'UPI' ? '1px solid rgba(192, 132, 252, 0.4)' : '1px solid rgba(96, 165, 250, 0.4)',
+                          background: order.paymentMethod === 'Cash' ? 'rgba(34, 197, 94, 0.2)'
+                            : order.paymentMethod === 'UPI' ? 'rgba(168, 85, 247, 0.2)'
+                            : order.paymentMethod === 'Card' ? 'rgba(59, 130, 246, 0.2)'
+                            : 'rgba(244, 63, 94, 0.2)',
+                          color: order.paymentMethod === 'Cash' ? '#4ade80'
+                            : order.paymentMethod === 'UPI' ? '#c084fc'
+                            : order.paymentMethod === 'Card' ? '#60a5fa'
+                            : '#f87171',
+                          border: order.paymentMethod === 'Cash' ? '1px solid rgba(74, 222, 128, 0.4)'
+                            : order.paymentMethod === 'UPI' ? '1px solid rgba(192, 132, 252, 0.4)'
+                            : order.paymentMethod === 'Card' ? '1px solid rgba(96, 165, 250, 0.4)'
+                            : '1px solid rgba(244, 63, 94, 0.5)',
                           borderRadius: '6px',
                           padding: '4px 8px',
                           fontSize: '0.8rem',
@@ -465,6 +477,7 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
                         <option value="Cash" style={{ background: '#1e293b', color: '#fff' }}>💵 Cash</option>
                         <option value="UPI" style={{ background: '#1e293b', color: '#fff' }}>📱 UPI</option>
                         <option value="Card" style={{ background: '#1e293b', color: '#fff' }}>💳 Card</option>
+                        <option value="Not Paid" style={{ background: '#1e293b', color: '#f87171' }}>⏳ Not Paid</option>
                       </select>
                     </td>
                     <td style={{ padding: '12px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
