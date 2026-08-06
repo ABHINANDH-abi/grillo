@@ -17,7 +17,7 @@ import PrinterSettingsModal from './components/PrinterSettingsModal';
 import {
   getProducts, getOrders, saveOrder, addProduct, deleteProduct, deleteOrder, initDB,
   getAuthUser, logoutAdmin, getCurrentShift, getNextKOTNumber,
-  getPendingOrders, savePendingOrder, deletePendingOrder
+  getPendingOrders, savePendingOrder, deletePendingOrder, updateOrderPaymentMethod
 } from './db/database';
 import {
   printDirectReceipt, printDirectKOT, printDirectBatchSequential, getConfiguredPrinter
@@ -406,6 +406,11 @@ export default function App() {
     }
   };
 
+  const handleUpdatePaymentMethod = (orderId, newPaymentMethod) => {
+    const updated = updateOrderPaymentMethod(orderId, newPaymentMethod);
+    setOrders(updated);
+  };
+
   return (
     <div className="app-container">
       {/* Login Screen Overlay if not authenticated */}
@@ -644,11 +649,16 @@ export default function App() {
           orders={orders}
           onSelectOrderToReprint={handleSelectOrderToReprint}
           onDeleteOrder={handleDeleteOrder}
+          onUpdatePaymentMethod={handleUpdatePaymentMethod}
         />
       )}
 
       {activeTab === 'sales' && (
-        <SalesReportTab orders={orders} onDeleteOrder={handleDeleteOrder} />
+        <SalesReportTab
+          orders={orders}
+          onDeleteOrder={handleDeleteOrder}
+          onUpdatePaymentMethod={handleUpdatePaymentMethod}
+        />
       )}
 
       {activeTab === 'admin' && (

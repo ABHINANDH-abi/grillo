@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { History, Printer, Search, DollarSign, ShoppingBag, TrendingUp, Calendar, Trash2 } from 'lucide-react';
 
-export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteOrder }) {
+export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteOrder, onUpdatePaymentMethod }) {
   const [filterMode, setFilterMode] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -125,9 +125,26 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                       {order.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}
                     </td>
                     <td style={{ padding: '12px' }}>
-                      <span style={{ fontSize: '0.8rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: 'rgba(255,255,255,0.05)' }}>
-                        {order.paymentMethod}
-                      </span>
+                      <select
+                        value={order.paymentMethod || 'Cash'}
+                        onChange={(e) => onUpdatePaymentMethod && onUpdatePaymentMethod(order.id, e.target.value)}
+                        style={{
+                          background: order.paymentMethod === 'Cash' ? 'rgba(34, 197, 94, 0.2)' : order.paymentMethod === 'UPI' ? 'rgba(168, 85, 247, 0.2)' : 'rgba(59, 130, 246, 0.2)',
+                          color: order.paymentMethod === 'Cash' ? '#4ade80' : order.paymentMethod === 'UPI' ? '#c084fc' : '#60a5fa',
+                          border: order.paymentMethod === 'Cash' ? '1px solid rgba(74, 222, 128, 0.4)' : order.paymentMethod === 'UPI' ? '1px solid rgba(192, 132, 252, 0.4)' : '1px solid rgba(96, 165, 250, 0.4)',
+                          borderRadius: '6px',
+                          padding: '4px 8px',
+                          fontSize: '0.8rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          outline: 'none'
+                        }}
+                        title="Click to change payment mode for this bill"
+                      >
+                        <option value="Cash" style={{ background: '#1e293b', color: '#fff' }}>💵 Cash</option>
+                        <option value="UPI" style={{ background: '#1e293b', color: '#fff' }}>📱 UPI</option>
+                        <option value="Card" style={{ background: '#1e293b', color: '#fff' }}>💳 Card</option>
+                      </select>
                     </td>
                     <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: 'var(--accent-gold)' }}>
                       ₹{order.totalAmount.toFixed(2)}

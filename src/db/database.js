@@ -95,6 +95,20 @@ export function saveOrder(orderData) {
   return newOrder;
 }
 
+export function updateOrderPaymentMethod(orderId, newPaymentMethod) {
+  initDB();
+  const orders = getOrders();
+  const updatedOrders = orders.map(o => {
+    if (o.id === orderId || o.orderNumber === orderId) {
+      return { ...o, paymentMethod: newPaymentMethod };
+    }
+    return o;
+  });
+  localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify(updatedOrders));
+  addLog('INFO', 'ORDER_UPDATE', `Order #${orderId} payment mode changed to ${newPaymentMethod}.`);
+  return updatedOrders;
+}
+
 export function deleteOrder(orderId) {
   initDB();
   const orders = getOrders();
