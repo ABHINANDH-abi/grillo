@@ -209,6 +209,7 @@ export default function App() {
     setCustomerName('');
     setTableNumber('');
     setCurrentKotNumber(null);
+    setEditingOrder(null);
 
     if (activePendingId) {
       const updatedPendingList = deletePendingOrder(activePendingId);
