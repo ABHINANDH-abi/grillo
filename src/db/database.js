@@ -178,6 +178,25 @@ export function deleteOrder(orderId) {
   return updated;
 }
 
+export function cancelOrder(orderId) {
+  initDB();
+  const orders = getOrders();
+  const target = orders.find(o => o.id === orderId || o.orderNumber === orderId);
+  const updated = orders.map(o => {
+    if (o.id === orderId || o.orderNumber === orderId) {
+      return { ...o, isCancelled: true, paymentStatus: 'CANCELLED' };
+    }
+    return o;
+  });
+  localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify(updated));
+
+  if (target) {
+    addLog('WARN', 'ORDER_CANCEL', `Order #${target.orderNumber} (₹${target.totalAmount}) marked as CANCELLED/VOID.`);
+  }
+
+  return updated;
+}
+
 export function clearAllOrders() {
   initDB();
   localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify([]));

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { History, Printer, Search, DollarSign, ShoppingBag, TrendingUp, Calendar, Trash2, Truck, CheckCircle2, Clock, Edit3 } from 'lucide-react';
 
-export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteOrder, onUpdatePaymentMethod, onUpdateDeliveryStatus, onEditOrder }) {
+export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteOrder, onUpdatePaymentMethod, onUpdateDeliveryStatus, onEditOrder, onCancelOrder }) {
   const [filterMode, setFilterMode] = useState('ALL');
   const [deliveryFilter, setDeliveryFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -151,11 +151,16 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                     key={order.id}
                     style={{
                       borderBottom: '1px solid rgba(255,255,255,0.04)',
-                      background: order.isDelivered ? 'rgba(74, 222, 128, 0.03)' : 'transparent',
+                      background: order.isCancelled 
+                        ? 'rgba(239, 68, 68, 0.05)' 
+                        : order.isDelivered ? 'rgba(74, 222, 128, 0.03)' : 'transparent',
+                      opacity: order.isCancelled ? 0.75 : 1,
+                      textDecoration: order.isCancelled ? 'line-through' : 'none',
                       transition: 'background 0.3s'
                     }}
                   >
-                    <td style={{ padding: '12px', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>
+                    <td style={{ padding: '12px', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: order.isCancelled ? '#ef4444' : undefined }}>
+                      {order.isCancelled && <span style={{ marginRight: '6px', background: '#ef4444', color: '#fff', fontSize: '0.65rem', padding: '2px 6px', borderRadius: '4px', textDecoration: 'none', display: 'inline-block' }}>CANCELLED</span>}
                       {order.orderNumber}
                     </td>
                     <td style={{ padding: '12px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -170,6 +175,7 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                     <td style={{ padding: '12px' }}>
                       <select
                         value={order.paymentMethod || 'Cash'}
+                        disabled={order.isCancelled}
                         onChange={(e) => onUpdatePaymentMethod && onUpdatePaymentMethod(order.id, e.target.value)}
                         style={{
                           background: order.paymentMethod === 'Cash' ? 'rgba(34, 197, 94, 0.2)'
@@ -204,7 +210,8 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                     <td style={{ padding: '12px', textAlign: 'center' }}>
                       <button
                         onClick={() => onUpdateDeliveryStatus && onUpdateDeliveryStatus(order.id, !order.isDelivered)}
-                        title={order.isDelivered ? 'Mark as Not Delivered' : 'Mark as Delivered'}
+                        disabled={order.isCancelled}
+                        title={order.isCancelled ? 'Cancelled order' : (order.isDelivered ? 'Mark as Not Delivered' : 'Mark as Delivered')}
                         style={{
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -266,15 +273,31 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                           <span>KOT</span>
                         </button>
 
-                        <button
-                          className="add-btn"
-                          style={{ padding: '4px 10px', fontSize: '0.75rem', background: 'linear-gradient(135deg, #4f46e5, #6366f1)' }}
-                          onClick={() => onEditOrder && onEditOrder(order)}
-                          title="Edit Items / Payments for this Bill"
-                        >
-                          <Edit3 size={13} />
-                          <span>Edit</span>
-                        </button>
+                        {!order.isCancelled ? (
+                          <>
+                            <button
+                              className="add-btn"
+                              style={{ padding: '4px 10px', fontSize: '0.75rem', background: 'linear-gradient(135deg, #4f46e5, #6366f1)' }}
+                              onClick={() => onEditOrder && onEditOrder(order)}
+                              title="Edit Items / Payments for this Bill"
+                            >
+                              <Edit3 size={13} />
+                              <span>Edit</span>
+                            </button>
+
+                            <button
+                              className="add-btn"
+                              style={{ padding: '4px 10px', fontSize: '0.75rem', background: 'linear-gradient(135deg, #be123c, #ef4444)' }}
+                              onClick={() => onCancelOrder && onCancelOrder(order.id)}
+                              title="Cancel/Void this Bill"
+                            >
+                              <Trash2 size={13} />
+                              <span>Cancel</span>
+                            </button>
+                          </>
+                        ) : (
+                          <span style={{ color: '#ef4444', fontSize: '0.75rem', fontWeight: 'bold', padding: '4px 10px' }}>VOID</span>
+                        )}
                       </div>
                     </td>
                   </tr>

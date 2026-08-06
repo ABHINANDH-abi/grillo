@@ -48,15 +48,23 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
     return 'Dine-In';
   };
 
-  // Real-Time Analytics Metrics (Calculated 100% dynamically from billed orders)
-  const totalRevenue = filteredOrders.reduce((acc, o) => acc + (o.totalAmount || 0), 0);
-  const totalOrders = filteredOrders.length;
+  // Split active and cancelled orders
+  const activeOrders = filteredOrders.filter(o => !o.isCancelled);
+  const cancelledOrders = filteredOrders.filter(o => o.isCancelled);
+
+  // Real-Time Analytics Metrics (Calculated 100% dynamically from billed active orders)
+  const totalRevenue = activeOrders.reduce((acc, o) => acc + (o.totalAmount || 0), 0);
+  const totalOrders = activeOrders.length;
   const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
-  const totalTaxCollected = filteredOrders.reduce((acc, o) => acc + (o.tax || 0), 0);
-  const totalDiscounts = filteredOrders.reduce((acc, o) => acc + (o.discount || 0), 0);
+  const totalTaxCollected = activeOrders.reduce((acc, o) => acc + (o.tax || 0), 0);
+  const totalDiscounts = activeOrders.reduce((acc, o) => acc + (o.discount || 0), 0);
+
+  // Void/Cancelled metrics
+  const voidedOrdersCount = cancelledOrders.length;
+  const voidedRevenue = cancelledOrders.reduce((acc, o) => acc + (o.totalAmount || 0), 0);
 
   // Payment Breakdown (100% Real-Time)
-  const paymentStats = filteredOrders.reduce((acc, o) => {
+  const paymentStats = activeOrders.reduce((acc, o) => {
     const pm = getNormalizedPaymentMethod(o.paymentMethod);
     acc[pm] = (acc[pm] || 0) + (o.totalAmount || 0);
     return acc;
@@ -71,14 +79,14 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
   ];
   const orderModeStats = ORDER_MODES.map(m => ({
     ...m,
-    count:   filteredOrders.filter(o => getNormalizedOrderMode(o.orderMode) === m.key).length,
-    revenue: filteredOrders.filter(o => getNormalizedOrderMode(o.orderMode) === m.key).reduce((s, o) => s + (o.totalAmount || 0), 0),
+    count:   activeOrders.filter(o => getNormalizedOrderMode(o.orderMode) === m.key).length,
+    revenue: activeOrders.filter(o => getNormalizedOrderMode(o.orderMode) === m.key).reduce((s, o) => s + (o.totalAmount || 0), 0),
   }));
   const maxModeRevenue = Math.max(...orderModeStats.map(m => m.revenue), 1);
 
   // Top Selling Items Breakdown (100% Real-Time)
   const itemStatsMap = {};
-  filteredOrders.forEach(o => {
+  activeOrders.forEach(o => {
     o.items?.forEach(item => {
       if (!itemStatsMap[item.name]) {
         itemStatsMap[item.name] = { name: item.name, qty: 0, total: 0 };
@@ -104,10 +112,10 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
     const yr = targetDate.getFullYear();
     const isCurrent = i === 0;
 
-    // Filter all billed orders belonging strictly to this month & year
+    // Filter all active billed orders belonging strictly to this month & year
     const monthOrders = orders.filter(o => {
       const oDate = new Date(o.createdAt);
-      return oDate.getMonth() === mIdx && oDate.getFullYear() === yr;
+      return !o.isCancelled && oDate.getMonth() === mIdx && oDate.getFullYear() === yr;
     });
 
     const monthRevenue = monthOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
@@ -125,7 +133,7 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
 
   // Dynamic Category Revenue Breakdown
   const categoryTotals = { Wraps: 0, Platters: 0, Sides: 0, Beverages: 0 };
-  filteredOrders.forEach(o => {
+  activeOrders.forEach(o => {
     o.items?.forEach(item => {
       const catKey = item.category === 'wraps' || item.id?.startsWith('sh') ? 'Wraps'
                    : item.category === 'plates' || item.id?.startsWith('pl') ? 'Platters'
@@ -240,6 +248,16 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
               <div style={{ color: '#f87171', fontWeight: 700 }}>Not Paid: ₹{paymentStats['Not Paid'].toFixed(0)}</div>
             )}
           </div>
+        </div>
+
+        <div className="admin-card" style={{ gap: '6px', borderLeft: '3px solid var(--accent-rose)' }}>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <AlertTriangle size={16} style={{ color: 'var(--accent-rose)' }} /> Voided / Cancelled Sales
+          </span>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--accent-rose)', fontFamily: 'var(--font-mono)' }}>
+            ₹{voidedRevenue.toFixed(2)}
+          </div>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{voidedOrdersCount} voided orders</span>
         </div>
       </div>
 
@@ -459,8 +477,17 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
                 </tr>
               ) : (
                 filteredOrders.map(order => (
-                  <tr key={order.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
-                    <td style={{ padding: '12px', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>
+                  <tr 
+                    key={order.id} 
+                    style={{ 
+                      borderBottom: '1px solid rgba(255,255,255,0.04)',
+                      background: order.isCancelled ? 'rgba(239, 68, 68, 0.05)' : 'transparent',
+                      opacity: order.isCancelled ? 0.75 : 1,
+                      textDecoration: order.isCancelled ? 'line-through' : 'none'
+                    }}
+                  >
+                    <td style={{ padding: '12px', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: order.isCancelled ? '#ef4444' : undefined }}>
+                      {order.isCancelled && <span style={{ marginRight: '6px', background: '#ef4444', color: '#fff', fontSize: '0.65rem', padding: '2px 6px', borderRadius: '4px', textDecoration: 'none', display: 'inline-block' }}>CANCELLED</span>}
                       {order.orderNumber}
                     </td>
                     <td style={{ padding: '12px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -472,6 +499,7 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
                     <td style={{ padding: '12px' }}>
                       <select
                         value={order.paymentMethod || 'Cash'}
+                        disabled={order.isCancelled}
                         onChange={(e) => onUpdatePaymentMethod && onUpdatePaymentMethod(order.id, e.target.value)}
                         style={{
                           background: order.paymentMethod === 'Cash' ? 'rgba(34, 197, 94, 0.2)'
@@ -504,7 +532,7 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
                     <td style={{ padding: '12px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                       ₹{order.subtotal?.toFixed(2)}
                     </td>
-                    <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: 'var(--accent-indigo)' }}>
+                    <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: order.isCancelled ? '#ef4444' : 'var(--accent-indigo)' }}>
                       ₹{order.totalAmount?.toFixed(2)}
                     </td>
                   </tr>

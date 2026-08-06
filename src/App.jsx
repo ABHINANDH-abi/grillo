@@ -17,7 +17,7 @@ import PrinterSettingsModal from './components/PrinterSettingsModal';
 import {
   getProducts, getOrders, saveOrder, addProduct, deleteProduct, deleteOrder, initDB,
   getAuthUser, logoutAdmin, getCurrentShift, getNextKOTNumber,
-  getPendingOrders, savePendingOrder, deletePendingOrder, updateOrderPaymentMethod, updateOrderDeliveryStatus
+  getPendingOrders, savePendingOrder, deletePendingOrder, updateOrderPaymentMethod, updateOrderDeliveryStatus, cancelOrder
 } from './db/database';
 import {
   printDirectReceipt, printDirectKOT, printDirectBatchSequential, getConfiguredPrinter
@@ -428,6 +428,13 @@ export default function App() {
     setOrders(updated);
   };
 
+  const handleCancelOrder = (orderId) => {
+    if (window.confirm('Are you sure you want to cancel this order? It will be marked as CANCELLED and voided from sales totals.')) {
+      const updated = cancelOrder(orderId);
+      setOrders(updated);
+    }
+  };
+
   const handleEditOrder = (order) => {
     setCartItems(order.items || []);
     setOrderMode(order.orderMode || 'Dine-In');
@@ -689,6 +696,7 @@ export default function App() {
           onUpdatePaymentMethod={handleUpdatePaymentMethod}
           onUpdateDeliveryStatus={handleUpdateDeliveryStatus}
           onEditOrder={handleEditOrder}
+          onCancelOrder={handleCancelOrder}
         />
       )}
 
