@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShoppingCart, Trash2, Plus, Minus, CreditCard, User, Hash, ChefHat, Printer, Tag } from 'lucide-react';
 
 export default function AtomicCart({
@@ -16,11 +16,25 @@ export default function AtomicCart({
   onCheckout,
   onSendToKitchen,
   isShiftOpen,
-  onOpenShiftModal
+  onOpenShiftModal,
+  editingOrder,
+  onCancelEdit
 }) {
   const [discountType, setDiscountType] = useState('PERCENT'); // 'PERCENT' | 'FLAT'
   const [discountInput, setDiscountInput] = useState('');
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('Cash'); // 'Cash' | 'UPI' | 'Card'
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('Cash'); // 'Cash' | 'UPI' | 'Card' | 'Not Paid'
+
+  // Pre-fill state when editing an existing order
+  useEffect(() => {
+    if (editingOrder) {
+      setDiscountType(editingOrder.discountType || 'PERCENT');
+      setDiscountInput(editingOrder.discountValue ? String(editingOrder.discountValue) : '');
+      setSelectedPaymentMethod(editingOrder.paymentMethod || 'Cash');
+    } else {
+      setDiscountInput('');
+      setSelectedPaymentMethod('Cash');
+    }
+  }, [editingOrder]);
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const tax = 0;
@@ -38,15 +52,44 @@ export default function AtomicCart({
   return (
     <div className="cart-sidebar">
       {/* Header */}
-      <div className="cart-header">
+      <div 
+        className="cart-header" 
+        style={{
+          background: editingOrder ? 'linear-gradient(135deg, #be123c, #881337)' : undefined,
+          borderBottom: editingOrder ? '1px solid rgba(239, 68, 68, 0.4)' : undefined,
+          transition: 'all 0.3s ease'
+        }}
+      >
         <div className="cart-title">
-          <ShoppingCart size={20} className="text-amber-500" />
-          <span>Active Cart ({cartItems.reduce((a, b) => a + b.quantity, 0)})</span>
+          <ShoppingCart size={20} className={editingOrder ? "text-white" : "text-amber-500"} />
+          <span style={{ color: editingOrder ? '#fff' : undefined }}>
+            {editingOrder ? `Editing Bill #${editingOrder.orderNumber}` : `Active Cart (${cartItems.reduce((a, b) => a + b.quantity, 0)})`}
+          </span>
         </div>
-        {cartItems.length > 0 && (
-          <button className="close-btn" onClick={onClearCart} title="Clear Cart">
-            <Trash2 size={18} />
+        {editingOrder ? (
+          <button 
+            type="button"
+            onClick={onCancelEdit}
+            style={{
+              background: 'rgba(255, 255, 255, 0.15)',
+              border: '1px solid rgba(255, 255, 255, 0.3)',
+              borderRadius: '4px',
+              color: '#ffffff',
+              fontSize: '0.75rem',
+              fontWeight: 800,
+              padding: '4px 10px',
+              cursor: 'pointer',
+              transition: 'all 0.2s'
+            }}
+          >
+            Cancel Edit
           </button>
+        ) : (
+          cartItems.length > 0 && (
+            <button className="close-btn" onClick={onClearCart} title="Clear Cart">
+              <Trash2 size={18} />
+            </button>
+          )
         )}
       </div>
 

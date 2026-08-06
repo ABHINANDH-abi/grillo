@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { History, Printer, Search, DollarSign, ShoppingBag, TrendingUp, Calendar, Trash2, Truck, CheckCircle2, Clock } from 'lucide-react';
+import { History, Printer, Search, DollarSign, ShoppingBag, TrendingUp, Calendar, Trash2, Truck, CheckCircle2, Clock, Edit3 } from 'lucide-react';
 
-export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteOrder, onUpdatePaymentMethod, onUpdateDeliveryStatus }) {
+export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteOrder, onUpdatePaymentMethod, onUpdateDeliveryStatus, onEditOrder }) {
   const [filterMode, setFilterMode] = useState('ALL');
   const [deliveryFilter, setDeliveryFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -253,6 +253,16 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                         >
                           <Printer size={13} />
                           <span>KOT</span>
+                        </button>
+
+                        <button
+                          className="add-btn"
+                          style={{ padding: '4px 10px', fontSize: '0.75rem', background: 'linear-gradient(135deg, #4f46e5, #6366f1)' }}
+                          onClick={() => onEditOrder && onEditOrder(order)}
+                          title="Edit Items / Payments for this Bill"
+                        >
+                          <Edit3 size={13} />
+                          <span>Edit</span>
                         </button>
                       </div>
                     </td>

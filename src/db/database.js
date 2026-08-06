@@ -77,6 +77,24 @@ export function getNextBillNumber() {
 export function saveOrder(orderData) {
   initDB();
   const orders = getOrders();
+
+  // If editing/updating an existing order
+  if (orderData.id) {
+    const idx = orders.findIndex(o => o.id === orderData.id);
+    if (idx !== -1) {
+      const updatedOrder = {
+        ...orders[idx],
+        ...orderData,
+        updatedAt: new Date().toISOString()
+      };
+      orders[idx] = updatedOrder;
+      localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify(orders));
+      addLog('INFO', 'ORDER_UPDATE', `Order #${updatedOrder.orderNumber} (Token #${updatedOrder.tokenNumber}) updated via ${updatedOrder.paymentMethod} (₹${updatedOrder.totalAmount}).`);
+      return updatedOrder;
+    }
+  }
+
+  // Create a new order
   const newOrder = {
     id: `ORD-${Math.floor(1000 + Math.random() * 9000)}`,
     orderNumber: orderData.orderNumber || getNextBillNumber(),

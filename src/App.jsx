@@ -48,6 +48,7 @@ export default function App() {
   const [tableNumber, setTableNumber] = useState('');
   const [currentKotNumber, setCurrentKotNumber] = useState(null);
   const [activePendingId, setActivePendingId] = useState(null);
+  const [editingOrder, setEditingOrder] = useState(null);
 
   // Modals state
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
@@ -166,10 +167,13 @@ export default function App() {
     const totalAmount = Math.max(0, subtotal - discount);
     const tax = 0;
 
-    const kotNum = currentKotNumber || getNextKOTNumber();
-    const tokenNum = String(kotNum).replace('KOT-', '');
+    const kotNum = editingOrder?.kotNumber || currentKotNumber || getNextKOTNumber();
+    const tokenNum = editingOrder?.tokenNumber || String(kotNum).replace('KOT-', '');
 
     const orderData = {
+      id: editingOrder?.id,
+      orderNumber: editingOrder?.orderNumber,
+      createdAt: editingOrder?.createdAt,
       orderMode,
       customerName,
       tableNumber: '',
@@ -320,10 +324,13 @@ export default function App() {
   const handlePaymentComplete = (paymentDetails) => {
     setIsPaymentOpen(false);
 
-    const tokenNum = currentKotNumber ? String(currentKotNumber).replace('KOT-', '') : String(Math.floor(200 + Math.random() * 50));
-    const kotNum = currentKotNumber || `KOT-${tokenNum}`;
+    const tokenNum = editingOrder?.tokenNumber || (currentKotNumber ? String(currentKotNumber).replace('KOT-', '') : String(Math.floor(200 + Math.random() * 50)));
+    const kotNum = editingOrder?.kotNumber || currentKotNumber || `KOT-${tokenNum}`;
 
     const orderData = {
+      id: editingOrder?.id,
+      orderNumber: editingOrder?.orderNumber,
+      createdAt: editingOrder?.createdAt,
       orderMode,
       customerName,
       tableNumber: '',
@@ -357,6 +364,7 @@ export default function App() {
     setCustomerName('');
     setTableNumber('');
     setCurrentKotNumber(null);
+    setEditingOrder(null);
 
     if (activePendingId) {
       const updatedPendingList = deletePendingOrder(activePendingId);
@@ -417,6 +425,24 @@ export default function App() {
   const handleUpdateDeliveryStatus = (orderId, isDelivered) => {
     const updated = updateOrderDeliveryStatus(orderId, isDelivered);
     setOrders(updated);
+  };
+
+  const handleEditOrder = (order) => {
+    setCartItems(order.items || []);
+    setOrderMode(order.orderMode || 'Dine-In');
+    setCustomerName(order.customerName || '');
+    setTableNumber(order.tableNumber || '');
+    setCurrentKotNumber(order.kotNumber || null);
+    setEditingOrder(order);
+    setActiveTab('pos');
+  };
+
+  const handleCancelEdit = () => {
+    setCartItems([]);
+    setCustomerName('');
+    setTableNumber('');
+    setCurrentKotNumber(null);
+    setEditingOrder(null);
   };
 
   return (
@@ -638,6 +664,8 @@ export default function App() {
             onSendToKitchen={handleSendToKitchen}
             isShiftOpen={shift.isOpen}
             onOpenShiftModal={() => handleOpenShiftModal('OPEN')}
+            editingOrder={editingOrder}
+            onCancelEdit={handleCancelEdit}
           />
         </div>
       )}
@@ -659,6 +687,7 @@ export default function App() {
           onDeleteOrder={handleDeleteOrder}
           onUpdatePaymentMethod={handleUpdatePaymentMethod}
           onUpdateDeliveryStatus={handleUpdateDeliveryStatus}
+          onEditOrder={handleEditOrder}
         />
       )}
 
