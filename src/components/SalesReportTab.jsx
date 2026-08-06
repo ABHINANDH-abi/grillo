@@ -37,21 +37,22 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
 
   // Payment Breakdown (100% Real-Time)
   const paymentStats = filteredOrders.reduce((acc, o) => {
-    acc[o.paymentMethod] = (acc[o.paymentMethod] || 0) + (o.totalAmount || 0);
+    const pm = o.paymentMethod || 'Cash';
+    acc[pm] = (acc[pm] || 0) + (o.totalAmount || 0);
     return acc;
   }, { Cash: 0, UPI: 0, Card: 0, 'Not Paid': 0 });
 
   // Order Mode / Channel Breakdown (Dine-In, Delivery, Swiggy, Zomato)
   const ORDER_MODES = [
-    { key: 'Dine-In',  label: 'Dine-In',  icon: '🍽️',  color: '#6366f1' },
-    { key: 'Delivery', label: 'Delivery', icon: '🛵',  color: '#f59e0b' },
-    { key: 'Swiggy',   label: 'Swiggy',   icon: '🟠',  color: '#fb923c' },
-    { key: 'Zomato',   label: 'Zomato',   icon: '🔴',  color: '#f43f5e' },
+    { key: 'Dine-In',  label: 'Dine-In',  icon: '🍽️',  color: '#6366f1', matchKeys: ['Dine-In', 'Takeaway'] },
+    { key: 'Delivery', label: 'Delivery', icon: '🛵',  color: '#f59e0b', matchKeys: ['Delivery'] },
+    { key: 'Swiggy',   label: 'Swiggy',   icon: '🟠',  color: '#fb923c', matchKeys: ['Swiggy'] },
+    { key: 'Zomato',   label: 'Zomato',   icon: '🔴',  color: '#f43f5e', matchKeys: ['Zomato'] },
   ];
   const orderModeStats = ORDER_MODES.map(m => ({
     ...m,
-    count:   filteredOrders.filter(o => o.orderMode === m.key).length,
-    revenue: filteredOrders.filter(o => o.orderMode === m.key).reduce((s, o) => s + (o.totalAmount || 0), 0),
+    count:   filteredOrders.filter(o => m.matchKeys.includes(o.orderMode || 'Dine-In')).length,
+    revenue: filteredOrders.filter(o => m.matchKeys.includes(o.orderMode || 'Dine-In')).reduce((s, o) => s + (o.totalAmount || 0), 0),
   }));
   const maxModeRevenue = Math.max(...orderModeStats.map(m => m.revenue), 1);
 

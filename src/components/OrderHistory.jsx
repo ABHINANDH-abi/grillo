@@ -23,7 +23,8 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
   const pendingCount = orders.length - deliveredCount;
 
   const paymentBreakdown = orders.reduce((acc, o) => {
-    acc[o.paymentMethod] = (acc[o.paymentMethod] || 0) + (o.totalAmount || 0);
+    const pm = o.paymentMethod || 'Cash';
+    acc[pm] = (acc[pm] || 0) + (o.totalAmount || 0);
     return acc;
   }, {});
 
@@ -154,7 +155,7 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                       <span className="brand-badge">{order.orderMode}</span>
                     </td>
                     <td style={{ padding: '12px', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                      {order.items.map(i => `${i.quantity}x ${i.name}`).join(', ')}
+                      {(order.items || []).map(i => `${i.quantity}x ${i.name}`).join(', ')}
                     </td>
                     <td style={{ padding: '12px' }}>
                       <select
