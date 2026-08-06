@@ -5,6 +5,7 @@ export const CATEGORIES = [
   { id: 'alfaham_rice', name: 'Al Faham With Rice', icon: 'Flame' },
   { id: 'alfaham', name: 'Al Faham Grill', icon: 'Flame' },
   { id: 'pollichath', name: 'Chicken Pollichath', icon: 'FryingPan' },
+  { id: 'breads', name: 'Breads & Extras', icon: 'Utensils' },
 ];
 
 export const INITIAL_PRODUCTS = [
@@ -555,6 +556,28 @@ export const INITIAL_PRODUCTS = [
     calories: '2800 kcal',
     description: 'Full banana leaf roasted Chicken Pollichath served over family size aromatic rice.',
     badge: 'Pollichath Rice Full',
+    inStock: true
+  },
+
+  // --- BREADS & EXTRAS ---
+  {
+    id: 'br-01',
+    name: 'Kubboos',
+    category: 'breads',
+    price: 10,
+    calories: '120 kcal',
+    description: 'Fresh warm Arabian Kubboos pita bread.',
+    badge: 'Bread',
+    inStock: true
+  },
+  {
+    id: 'br-02',
+    name: 'Rumali',
+    category: 'breads',
+    price: 20,
+    calories: '140 kcal',
+    description: 'Fresh soft thin Rumali roti bread.',
+    badge: 'Bread',
     inStock: true
   }
 ];
