@@ -238,24 +238,28 @@ export default function AtomicCart({
         ) : (
           <div style={{ marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {/* Payment Method Selector Pills */}
-            <div style={{ display: 'flex', gap: '6px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
               {[
                 { id: 'Cash', label: '💵 Cash' },
                 { id: 'UPI', label: '📱 UPI' },
-                { id: 'Card', label: '💳 Card' }
+                { id: 'Card', label: '💳 Card' },
+                { id: 'Not Paid', label: '⏳ Not Paid' }
               ].map(method => (
                 <button
                   key={method.id}
                   type="button"
                   onClick={() => setSelectedPaymentMethod(method.id)}
                   style={{
-                    flex: 1,
-                    padding: '8px 4px',
-                    fontSize: '0.82rem',
+                    padding: '8px 2px',
+                    fontSize: '0.74rem',
                     fontWeight: '800',
                     borderRadius: 'var(--radius-sm)',
-                    border: selectedPaymentMethod === method.id ? '2px solid var(--accent-indigo)' : '1px solid var(--border-color)',
-                    background: selectedPaymentMethod === method.id ? 'rgba(99, 102, 241, 0.25)' : 'var(--bg-primary)',
+                    border: selectedPaymentMethod === method.id 
+                      ? (method.id === 'Not Paid' ? '2px solid #ef4444' : '2px solid var(--accent-indigo)')
+                      : '1px solid var(--border-color)',
+                    background: selectedPaymentMethod === method.id 
+                      ? (method.id === 'Not Paid' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(99, 102, 241, 0.25)')
+                      : 'var(--bg-primary)',
                     color: selectedPaymentMethod === method.id ? '#ffffff' : 'var(--text-secondary)',
                     cursor: 'pointer',
                     transition: 'all 0.15s ease'
