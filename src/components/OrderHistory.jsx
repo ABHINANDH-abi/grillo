@@ -74,7 +74,7 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
 
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {/* Order Mode Filter */}
-            {['ALL', 'Dine-In', 'Takeaway', 'Delivery'].map(mode => (
+            {['ALL', 'Dine-In', 'Delivery', 'Swiggy', 'Zomato'].map(mode => (
               <button
                 key={mode}
                 className={`nav-tab-btn ${filterMode === mode ? 'active' : ''}`}

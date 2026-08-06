@@ -43,7 +43,7 @@ export default function App() {
 
   // Cart state
   const [cartItems, setCartItems] = useState([]);
-  const [orderMode, setOrderMode] = useState('Takeaway'); // 'Takeaway' | 'Delivery'
+  const [orderMode, setOrderMode] = useState('Dine-In'); // 'Dine-In' | 'Delivery' | 'Swiggy' | 'Zomato'
   const [customerName, setCustomerName] = useState('');
   const [tableNumber, setTableNumber] = useState('');
   const [currentKotNumber, setCurrentKotNumber] = useState(null);

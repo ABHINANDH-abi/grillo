@@ -41,6 +41,20 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
     return acc;
   }, { Cash: 0, UPI: 0, Card: 0 });
 
+  // Order Mode / Channel Breakdown (Dine-In, Delivery, Swiggy, Zomato)
+  const ORDER_MODES = [
+    { key: 'Dine-In',  label: 'Dine-In',  icon: '🍽️',  color: '#6366f1' },
+    { key: 'Delivery', label: 'Delivery', icon: '🛵',  color: '#f59e0b' },
+    { key: 'Swiggy',   label: 'Swiggy',   icon: '🟠',  color: '#fb923c' },
+    { key: 'Zomato',   label: 'Zomato',   icon: '🔴',  color: '#f43f5e' },
+  ];
+  const orderModeStats = ORDER_MODES.map(m => ({
+    ...m,
+    count:   filteredOrders.filter(o => o.orderMode === m.key).length,
+    revenue: filteredOrders.filter(o => o.orderMode === m.key).reduce((s, o) => s + (o.totalAmount || 0), 0),
+  }));
+  const maxModeRevenue = Math.max(...orderModeStats.map(m => m.revenue), 1);
+
   // Top Selling Items Breakdown (100% Real-Time)
   const itemStatsMap = {};
   filteredOrders.forEach(o => {
@@ -314,6 +328,64 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
                   ₹{amt.toFixed(2)}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{catPercent}% of total revenue</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Order Channel Breakdown Card */}
+      <div className="admin-card">
+        <div className="admin-card-title">
+          <ShoppingBag size={20} />
+          <span>Order Channel Breakdown (Real-Time)</span>
+          <span className="brand-badge">LIVE</span>
+        </div>
+
+        <div className="admin-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
+          {orderModeStats.map(m => {
+            const barWidth = maxModeRevenue > 0 ? (m.revenue / maxModeRevenue) * 100 : 0;
+            const pct = totalRevenue > 0 ? ((m.revenue / totalRevenue) * 100).toFixed(1) : '0';
+            return (
+              <div key={m.key} style={{
+                background: 'var(--bg-primary)',
+                padding: '16px',
+                borderRadius: 'var(--radius-md)',
+                border: `1px solid ${m.color}44`,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    {m.icon} {m.label}
+                  </span>
+                  <span style={{
+                    background: `${m.color}22`,
+                    color: m.color,
+                    border: `1px solid ${m.color}55`,
+                    borderRadius: '12px',
+                    padding: '2px 10px',
+                    fontSize: '0.78rem',
+                    fontWeight: 700
+                  }}>
+                    {m.count} orders
+                  </span>
+                </div>
+                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: m.color, fontFamily: 'var(--font-mono)' }}>
+                  ₹{m.revenue.toFixed(0)}
+                </div>
+                {/* Progress bar */}
+                <div style={{ height: '6px', background: 'rgba(255,255,255,0.06)', borderRadius: '99px', overflow: 'hidden' }}>
+                  <div style={{
+                    width: `${barWidth}%`,
+                    height: '100%',
+                    background: m.color,
+                    borderRadius: '99px',
+                    transition: 'width 0.4s ease'
+                  }} />
+                </div>
+                <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{pct}% of total revenue</div>
               </div>
             );
           })}

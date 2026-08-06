@@ -50,15 +50,15 @@ export default function AtomicCart({
         )}
       </div>
 
-      {/* Transactional Order Mode Selectors (Takeaway & Delivery) */}
+      {/* Transactional Order Mode Selectors */}
       <div className="cart-mode-selector">
-        {['Takeaway', 'Delivery'].map(mode => (
+        {['Dine-In', 'Delivery', 'Swiggy', 'Zomato'].map(mode => (
           <button
             key={mode}
             className={`mode-btn ${orderMode === mode ? 'active' : ''}`}
             onClick={() => setOrderMode(mode)}
           >
-            {mode}
+            {mode === 'Swiggy' ? '🟠 Swiggy' : mode === 'Zomato' ? '🔴 Zomato' : mode}
           </button>
         ))}
       </div>
