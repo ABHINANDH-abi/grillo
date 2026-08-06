@@ -1,20 +1,26 @@
 import React, { useState } from 'react';
-import { History, Printer, Search, DollarSign, ShoppingBag, TrendingUp, Calendar, Trash2 } from 'lucide-react';
+import { History, Printer, Search, DollarSign, ShoppingBag, TrendingUp, Calendar, Trash2, Truck, CheckCircle2, Clock } from 'lucide-react';
 
-export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteOrder, onUpdatePaymentMethod }) {
+export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteOrder, onUpdatePaymentMethod, onUpdateDeliveryStatus }) {
   const [filterMode, setFilterMode] = useState('ALL');
+  const [deliveryFilter, setDeliveryFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredOrders = orders.filter(o => {
     const matchesMode = filterMode === 'ALL' || o.orderMode === filterMode;
+    const matchesDelivery = deliveryFilter === 'ALL' ||
+      (deliveryFilter === 'DELIVERED' && o.isDelivered) ||
+      (deliveryFilter === 'PENDING' && !o.isDelivered);
     const matchesQuery = o.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          (o.customerName && o.customerName.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesMode && matchesQuery;
+    return matchesMode && matchesDelivery && matchesQuery;
   });
 
   // Calculate analytics metrics
   const totalRevenue = orders.reduce((acc, o) => acc + (o.totalAmount || 0), 0);
   const totalOrders = orders.length;
+  const deliveredCount = orders.filter(o => o.isDelivered).length;
+  const pendingCount = orders.length - deliveredCount;
 
   const paymentBreakdown = orders.reduce((acc, o) => {
     acc[o.paymentMethod] = (acc[o.paymentMethod] || 0) + (o.totalAmount || 0);
@@ -44,11 +50,16 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
         </div>
 
         <div className="admin-card" style={{ gap: '8px' }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Payment Mix</span>
-          <div style={{ fontSize: '0.85rem', display: 'flex', flexDirection: 'column', gap: '4px', fontFamily: 'var(--font-mono)' }}>
-            <div>Cash: ₹{(paymentBreakdown['Cash'] || 0).toFixed(0)}</div>
-            <div>UPI: ₹{(paymentBreakdown['UPI'] || 0).toFixed(0)}</div>
-            <div>Card: ₹{(paymentBreakdown['Card'] || 0).toFixed(0)}</div>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Delivery Status</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <CheckCircle2 size={14} color="#4ade80" />
+              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#4ade80', fontFamily: 'var(--font-mono)' }}>{deliveredCount} Delivered</span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Clock size={14} color="#fb923c" />
+              <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fb923c', fontFamily: 'var(--font-mono)' }}>{pendingCount} Pending</span>
+            </div>
           </div>
         </div>
       </div>
@@ -61,7 +72,8 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
             <span>Completed Orders Log</span>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {/* Order Mode Filter */}
             {['ALL', 'Dine-In', 'Takeaway', 'Delivery'].map(mode => (
               <button
                 key={mode}
@@ -70,6 +82,18 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                 style={{ padding: '4px 12px', fontSize: '0.8rem' }}
               >
                 {mode}
+              </button>
+            ))}
+            <div style={{ width: '1px', background: 'var(--border-color)', margin: '0 4px' }} />
+            {/* Delivery Status Filter */}
+            {[['ALL', '📋 All'], ['PENDING', '🕐 Pending'], ['DELIVERED', '✅ Delivered']].map(([val, label]) => (
+              <button
+                key={val}
+                className={`nav-tab-btn ${deliveryFilter === val ? 'active' : ''}`}
+                onClick={() => setDeliveryFilter(val)}
+                style={{ padding: '4px 12px', fontSize: '0.8rem' }}
+              >
+                {label}
               </button>
             ))}
           </div>
@@ -98,6 +122,7 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                 <th style={{ padding: '12px' }}>Mode</th>
                 <th style={{ padding: '12px' }}>Items Summary</th>
                 <th style={{ padding: '12px' }}>Payment</th>
+                <th style={{ padding: '12px', textAlign: 'center' }}>Delivered</th>
                 <th style={{ padding: '12px', textAlign: 'right' }}>Total</th>
                 <th style={{ padding: '12px', textAlign: 'center' }}>Action</th>
               </tr>
@@ -105,13 +130,20 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
             <tbody>
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
                     No matching orders found.
                   </td>
                 </tr>
               ) : (
                 filteredOrders.map(order => (
-                  <tr key={order.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                  <tr
+                    key={order.id}
+                    style={{
+                      borderBottom: '1px solid rgba(255,255,255,0.04)',
+                      background: order.isDelivered ? 'rgba(74, 222, 128, 0.03)' : 'transparent',
+                      transition: 'background 0.3s'
+                    }}
+                  >
                     <td style={{ padding: '12px', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>
                       {order.orderNumber}
                     </td>
@@ -146,6 +178,43 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                         <option value="Card" style={{ background: '#1e293b', color: '#fff' }}>💳 Card</option>
                       </select>
                     </td>
+
+                    {/* ── Delivery Toggle ── */}
+                    <td style={{ padding: '12px', textAlign: 'center' }}>
+                      <button
+                        onClick={() => onUpdateDeliveryStatus && onUpdateDeliveryStatus(order.id, !order.isDelivered)}
+                        title={order.isDelivered ? 'Mark as Not Delivered' : 'Mark as Delivered'}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          padding: '5px 12px',
+                          borderRadius: '20px',
+                          border: 'none',
+                          cursor: 'pointer',
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          transition: 'all 0.25s ease',
+                          background: order.isDelivered
+                            ? 'rgba(74, 222, 128, 0.15)'
+                            : 'rgba(251, 146, 60, 0.15)',
+                          color: order.isDelivered ? '#4ade80' : '#fb923c',
+                          border: order.isDelivered
+                            ? '1px solid rgba(74, 222, 128, 0.4)'
+                            : '1px solid rgba(251, 146, 60, 0.4)',
+                        }}
+                      >
+                        {order.isDelivered
+                          ? <><CheckCircle2 size={13} /> Delivered</>
+                          : <><Truck size={13} /> Not Delivered</>}
+                      </button>
+                      {order.isDelivered && order.deliveredAt && (
+                        <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '3px' }}>
+                          {new Date(order.deliveredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                      )}
+                    </td>
+
                     <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>
                       <div style={{ color: 'var(--accent-gold)' }}>₹{order.totalAmount.toFixed(2)}</div>
                       {order.discount > 0 && (

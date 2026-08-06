@@ -109,6 +109,20 @@ export function updateOrderPaymentMethod(orderId, newPaymentMethod) {
   return updatedOrders;
 }
 
+export function updateOrderDeliveryStatus(orderId, isDelivered) {
+  initDB();
+  const orders = getOrders();
+  const updatedOrders = orders.map(o => {
+    if (o.id === orderId || o.orderNumber === orderId) {
+      return { ...o, isDelivered: isDelivered, deliveredAt: isDelivered ? new Date().toISOString() : null };
+    }
+    return o;
+  });
+  localStorage.setItem(DB_KEYS.ORDERS, JSON.stringify(updatedOrders));
+  addLog('INFO', 'ORDER_UPDATE', `Order #${orderId} marked as ${isDelivered ? 'DELIVERED' : 'NOT DELIVERED'}.`);
+  return updatedOrders;
+}
+
 export function deleteOrder(orderId) {
   initDB();
   const orders = getOrders();
