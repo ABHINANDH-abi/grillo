@@ -6,25 +6,35 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
   const [deliveryFilter, setDeliveryFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filteredOrders = orders.filter(o => {
+  const filteredOrders = (orders || []).filter(o => {
+    if (!o) return false;
     const matchesMode = filterMode === 'ALL' || o.orderMode === filterMode;
     const matchesDelivery = deliveryFilter === 'ALL' ||
       (deliveryFilter === 'DELIVERED' && o.isDelivered) ||
       (deliveryFilter === 'PENDING' && !o.isDelivered);
-    const matchesQuery = o.orderNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         (o.customerName && o.customerName.toLowerCase().includes(searchQuery.toLowerCase()));
+    const orderNo = (o.orderNumber || '').toString().toLowerCase();
+    const custName = (o.customerName || '').toString().toLowerCase();
+    const q = searchQuery.toLowerCase();
+    const matchesQuery = orderNo.includes(q) || custName.includes(q);
     return matchesMode && matchesDelivery && matchesQuery;
   });
 
-  // Calculate analytics metrics
-  const totalRevenue = orders.reduce((acc, o) => acc + (o.totalAmount || 0), 0);
-  const totalOrders = orders.length;
-  const deliveredCount = orders.filter(o => o.isDelivered).length;
-  const pendingCount = orders.length - deliveredCount;
+  const formatTime = (dateStr) => {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    return isNaN(d.getTime()) ? '' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
 
-  const paymentBreakdown = orders.reduce((acc, o) => {
+  // Calculate analytics metrics
+  const totalRevenue = (orders || []).reduce((acc, o) => acc + (Number(o?.totalAmount) || 0), 0);
+  const totalOrders = (orders || []).length;
+  const deliveredCount = (orders || []).filter(o => o?.isDelivered).length;
+  const pendingCount = totalOrders - deliveredCount;
+
+  const paymentBreakdown = (orders || []).reduce((acc, o) => {
+    if (!o) return acc;
     const pm = o.paymentMethod || 'Cash';
-    acc[pm] = (acc[pm] || 0) + (o.totalAmount || 0);
+    acc[pm] = (acc[pm] || 0) + (Number(o.totalAmount) || 0);
     return acc;
   }, {});
 
@@ -149,10 +159,10 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                       {order.orderNumber}
                     </td>
                     <td style={{ padding: '12px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {formatTime(order.createdAt)}
                     </td>
                     <td style={{ padding: '12px' }}>
-                      <span className="brand-badge">{order.orderMode}</span>
+                      <span className="brand-badge">{order.orderMode || 'Dine-In'}</span>
                     </td>
                     <td style={{ padding: '12px', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
                       {(order.items || []).map(i => `${i.quantity}x ${i.name}`).join(', ')}
@@ -221,14 +231,14 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                       </button>
                       {order.isDelivered && order.deliveredAt && (
                         <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '3px' }}>
-                          {new Date(order.deliveredAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {formatTime(order.deliveredAt)}
                         </div>
                       )}
                     </td>
 
                     <td style={{ padding: '12px', textAlign: 'right', fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>
-                      <div style={{ color: 'var(--accent-gold)' }}>₹{order.totalAmount.toFixed(2)}</div>
-                      {order.discount > 0 && (
+                      <div style={{ color: 'var(--accent-gold)' }}>₹{Number(order.totalAmount || 0).toFixed(2)}</div>
+                      {Number(order.discount || 0) > 0 && (
                         <div style={{ fontSize: '0.72rem', color: 'var(--accent-rose)', fontWeight: 600 }}>
                           Disc: -₹{Number(order.discount).toFixed(2)}
                         </div>
