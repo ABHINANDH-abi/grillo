@@ -81,7 +81,17 @@ export function getOrders() {
 // Monthly Bill Number Generator (resets on 1st of every month)
 export function getNextBillNumber() {
   initDB();
+  const currentMonth = new Date().toISOString().slice(0, 7); // "YYYY-MM"
+  const lastBillMonth = localStorage.getItem('shawarma_pos_bill_last_month');
+
   let current = Number(localStorage.getItem('shawarma_pos_bill_counter') || 0);
+
+  // If a new month started, reset bill counter to 0
+  if (lastBillMonth !== currentMonth) {
+    current = 0;
+    localStorage.setItem('shawarma_pos_bill_last_month', currentMonth);
+  }
+
   const next = current + 1;
   localStorage.setItem('shawarma_pos_bill_counter', next.toString());
   return String(next);
@@ -413,9 +423,8 @@ export function openShift({ openingFloat, openedBy }) {
   const shiftId = `SFT-${Math.floor(1000 + Math.random() * 9000)}`;
   const openedAt = new Date().toISOString();
 
-  // Reset counters strictly on shift opening
+  // Reset only KOT/Token counter on shift opening
   localStorage.setItem(DB_KEYS.KOT_COUNTER, '0');
-  localStorage.setItem('shawarma_pos_bill_counter', '0');
 
   const newShift = {
     isOpen: true,
