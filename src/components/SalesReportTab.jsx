@@ -7,6 +7,15 @@ import {
 export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentMethod }) {
   const [timeRange, setTimeRange] = useState('SHIFT'); // 'SHIFT' | 'WEEK' | 'MONTH' | 'ALL'
   const [paymentFilter, setPaymentFilter] = useState('ALL');
+  const [selectedDate, setSelectedDate] = useState(''); // 'YYYY-MM-DD' — overrides timeRange when set
+
+  // Attribute orders before 6AM to the previous day (handles late-night shifts crossing midnight)
+  const getShiftDate = (dateStr) => {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    if (d.getHours() < 6) d.setDate(d.getDate() - 1);
+    return d.toISOString().slice(0, 10);
+  };
 
   // Filter orders based on selected date range & payment method
   const now = new Date();
@@ -14,7 +23,10 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
     const orderDate = new Date(order.createdAt);
     let inDateRange = true;
 
-    if (timeRange === 'SHIFT') {
+    if (selectedDate) {
+      // Specific date selected — shift-aware (orders before 6AM count as previous day)
+      inDateRange = getShiftDate(order.createdAt) === selectedDate;
+    } else if (timeRange === 'SHIFT') {
       // Shift-aware filter: uses current open shift window, or last closed shift if no shift is open
       try {
         const shiftRaw = localStorage.getItem('shawarma_pos_current_shift');
@@ -22,16 +34,13 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
         if (activeShift && activeShift.openedAt) {
           const shiftStart = new Date(activeShift.openedAt);
           if (activeShift.isOpen) {
-            // Current open shift: from openedAt to now
             inDateRange = orderDate >= shiftStart;
           } else if (activeShift.closedAt) {
-            // Last closed shift: from openedAt to closedAt
             inDateRange = orderDate >= shiftStart && orderDate <= new Date(activeShift.closedAt);
           } else {
             inDateRange = orderDate >= shiftStart;
           }
         } else {
-          // Fallback: today's calendar date
           inDateRange = orderDate.toDateString() === now.toDateString();
         }
       } catch {
@@ -197,8 +206,8 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
           </div>
 
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-            {/* Time Filter Buttons */}
-            <div style={{ display: 'flex', background: 'var(--bg-primary)', padding: '4px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
+            {/* Time Filter Buttons — disabled when a specific date is selected */}
+            <div style={{ display: 'flex', background: 'var(--bg-primary)', padding: '4px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)', opacity: selectedDate ? 0.4 : 1, pointerEvents: selectedDate ? 'none' : 'auto' }}>
               {[
                 { id: 'SHIFT', label: '⚡ This Shift' },
                 { id: 'WEEK', label: '7 Days' },
@@ -214,6 +223,34 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
                   {t.label}
                 </button>
               ))}
+            </div>
+
+            {/* Date Picker — overrides time range when set */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Calendar size={15} style={{ color: 'var(--text-muted)' }} />
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                style={{
+                  background: selectedDate ? 'rgba(99,102,241,0.15)' : 'var(--bg-secondary)',
+                  border: selectedDate ? '1px solid rgba(99,102,241,0.6)' : '1px solid var(--border-color)',
+                  color: 'var(--text-primary)',
+                  borderRadius: 'var(--radius-sm)',
+                  padding: '6px 10px',
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                  outline: 'none'
+                }}
+              />
+              {selectedDate && (
+                <button
+                  onClick={() => setSelectedDate('')}
+                  style={{ background: 'rgba(244,63,94,0.15)', border: '1px solid rgba(244,63,94,0.35)', color: 'var(--accent-rose)', borderRadius: 'var(--radius-sm)', padding: '5px 10px', fontSize: '0.78rem', cursor: 'pointer', fontWeight: 600 }}
+                >
+                  ✕ Clear Date
+                </button>
+              )}
             </div>
 
             {/* Export CSV Button */}

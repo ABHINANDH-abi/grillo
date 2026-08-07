@@ -5,15 +5,6 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
   const [filterMode, setFilterMode] = useState('ALL');
   const [deliveryFilter, setDeliveryFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedDate, setSelectedDate] = useState(''); // 'YYYY-MM-DD' or '' for all
-
-  // Attribute orders before 6AM to the previous day (handles late-night shifts crossing midnight)
-  const getShiftDate = (dateStr) => {
-    if (!dateStr) return '';
-    const d = new Date(dateStr);
-    if (d.getHours() < 6) d.setDate(d.getDate() - 1);
-    return d.toISOString().slice(0, 10);
-  };
 
   const filteredOrders = (orders || []).filter(o => {
     if (!o) return false;
@@ -21,13 +12,12 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
     const matchesDelivery = deliveryFilter === 'ALL' ||
       (deliveryFilter === 'DELIVERED' && o.isDelivered) ||
       (deliveryFilter === 'PENDING' && !o.isDelivered);
-    const matchesDate = !selectedDate || getShiftDate(o.createdAt) === selectedDate;
     const orderNo = (o.orderNumber || '').toString().toLowerCase();
     const kotNo = (o.kotNumber || '').toString().toLowerCase();
     const custName = (o.customerName || '').toString().toLowerCase();
     const q = searchQuery.toLowerCase();
     const matchesQuery = !q || orderNo.includes(q) || kotNo.includes(q) || custName.includes(q);
-    return matchesMode && matchesDelivery && matchesDate && matchesQuery;
+    return matchesMode && matchesDelivery && matchesQuery;
   });
 
   const formatTime = (dateStr) => {
@@ -118,55 +108,19 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                 {label}
               </button>
             ))}
-            <div style={{ width: '1px', background: 'var(--border-color)', margin: '0 4px' }} />
-            {/* Date Filter */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Calendar size={14} style={{ color: 'var(--text-muted)' }} />
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                style={{
-                  background: selectedDate ? 'rgba(99,102,241,0.15)' : 'var(--bg-primary)',
-                  border: selectedDate ? '1px solid rgba(99,102,241,0.5)' : '1px solid var(--border-color)',
-                  color: 'var(--text-primary)',
-                  borderRadius: 'var(--radius-sm)',
-                  padding: '4px 8px',
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                  outline: 'none'
-                }}
-              />
-              {selectedDate && (
-                <button
-                  onClick={() => setSelectedDate('')}
-                  style={{ background: 'rgba(244,63,94,0.15)', border: '1px solid rgba(244,63,94,0.3)', color: 'var(--accent-rose)', borderRadius: 'var(--radius-sm)', padding: '3px 8px', fontSize: '0.75rem', cursor: 'pointer' }}
-                >
-                  ✕ Clear
-                </button>
-              )}
-            </div>
           </div>
         </div>
 
-        {/* Search + Active Date Badge */}
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <div className="search-container" style={{ flex: 1 }}>
-            <Search className="search-icon" size={16} />
-            <input
-              type="text"
-              className="search-input"
-              placeholder="Search by Bill #, KOT #, Customer Name..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ padding: '8px 12px 8px 38px', fontSize: '0.85rem' }}
-            />
-          </div>
-          {selectedDate && (
-            <div style={{ background: 'rgba(99,102,241,0.15)', border: '1px solid rgba(99,102,241,0.3)', color: 'var(--accent-indigo)', borderRadius: 'var(--radius-sm)', padding: '6px 12px', fontSize: '0.82rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
-              📅 {new Date(selectedDate + 'T12:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} — {filteredOrders.length} order{filteredOrders.length !== 1 ? 's' : ''}
-            </div>
-          )}
+        <div className="search-container">
+          <Search className="search-icon" size={16} />
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search by Bill #, KOT #, Customer Name..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            style={{ padding: '8px 12px 8px 38px', fontSize: '0.85rem' }}
+          />
         </div>
 
         {/* Table */}
