@@ -129,8 +129,9 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}>
-                <th style={{ padding: '12px' }}>Order # / KOT #</th>
-                <th style={{ padding: '12px' }}>Time</th>
+                <th style={{ padding: '12px' }}>Bill #</th>
+                <th style={{ padding: '12px' }}>KOT #</th>
+                <th style={{ padding: '12px' }}>Date &amp; Time</th>
                 <th style={{ padding: '12px' }}>Mode</th>
                 <th style={{ padding: '12px' }}>Items Summary</th>
                 <th style={{ padding: '12px' }}>Payment</th>
@@ -142,7 +143,7 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
             <tbody>
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
+                  <td colSpan={9} style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
                     No matching orders found.
                   </td>
                 </tr>
@@ -160,17 +161,18 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                       transition: 'background 0.3s'
                     }}
                   >
-                    <td style={{ padding: '12px', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: order.isCancelled ? '#ef4444' : undefined }}>
-                      {order.isCancelled && <span style={{ marginRight: '6px', background: '#ef4444', color: '#fff', fontSize: '0.65rem', padding: '2px 6px', borderRadius: '4px', textDecoration: 'none', display: 'inline-block' }}>CANCELLED</span>}
-                      <div>#{order.orderNumber}</div>
-                      {order.kotNumber && (
-                        <div style={{ fontSize: '0.72rem', color: 'var(--accent-indigo)', fontWeight: 600, marginTop: '2px', textDecoration: 'none' }}>
-                          🎫 Token {order.kotNumber.toString().replace(/^KOT-/i, '')}
-                        </div>
-                      )}
+                    <td style={{ padding: '12px', fontWeight: 'bold', fontFamily: 'var(--font-mono)', fontSize: '1rem', color: order.isCancelled ? '#ef4444' : 'var(--accent-gold)' }}>
+                      {order.isCancelled && <span style={{ display: 'block', background: '#ef4444', color: '#fff', fontSize: '0.6rem', padding: '2px 5px', borderRadius: '4px', textDecoration: 'none', marginBottom: '3px', width: 'fit-content' }}>CANCELLED</span>}
+                      #{order.orderNumber}
+                    </td>
+                    <td style={{ padding: '12px', fontWeight: 'bold', fontFamily: 'var(--font-mono)', fontSize: '1rem', color: order.isCancelled ? '#ef4444' : 'var(--accent-indigo)' }}>
+                      {order.kotNumber ? order.kotNumber.toString().replace(/^KOT-/i, 'KOT-') : '—'}
                     </td>
                     <td style={{ padding: '12px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                      {formatTime(order.createdAt)}
+                      <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+                        {order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : ''}
+                      </div>
+                      <div style={{ marginTop: '2px' }}>{formatTime(order.createdAt)}</div>
                     </td>
                     <td style={{ padding: '12px' }}>
                       <span className="brand-badge">{order.orderMode || 'Dine-In'}</span>
