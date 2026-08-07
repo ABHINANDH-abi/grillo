@@ -13,9 +13,10 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
       (deliveryFilter === 'DELIVERED' && o.isDelivered) ||
       (deliveryFilter === 'PENDING' && !o.isDelivered);
     const orderNo = (o.orderNumber || '').toString().toLowerCase();
+    const kotNo = (o.kotNumber || '').toString().toLowerCase();
     const custName = (o.customerName || '').toString().toLowerCase();
     const q = searchQuery.toLowerCase();
-    const matchesQuery = orderNo.includes(q) || custName.includes(q);
+    const matchesQuery = orderNo.includes(q) || kotNo.includes(q) || custName.includes(q);
     return matchesMode && matchesDelivery && matchesQuery;
   });
 
@@ -128,7 +129,7 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}>
-                <th style={{ padding: '12px' }}>Order #</th>
+                <th style={{ padding: '12px' }}>Order # / KOT #</th>
                 <th style={{ padding: '12px' }}>Time</th>
                 <th style={{ padding: '12px' }}>Mode</th>
                 <th style={{ padding: '12px' }}>Items Summary</th>
@@ -161,7 +162,12 @@ export default function OrderHistory({ orders, onSelectOrderToReprint, onDeleteO
                   >
                     <td style={{ padding: '12px', fontWeight: 'bold', fontFamily: 'var(--font-mono)', color: order.isCancelled ? '#ef4444' : undefined }}>
                       {order.isCancelled && <span style={{ marginRight: '6px', background: '#ef4444', color: '#fff', fontSize: '0.65rem', padding: '2px 6px', borderRadius: '4px', textDecoration: 'none', display: 'inline-block' }}>CANCELLED</span>}
-                      {order.orderNumber}
+                      <div>#{order.orderNumber}</div>
+                      {order.kotNumber && (
+                        <div style={{ fontSize: '0.72rem', color: 'var(--accent-indigo)', fontWeight: 600, marginTop: '2px', textDecoration: 'none' }}>
+                          🎫 Token {order.kotNumber.toString().replace(/^KOT-/i, '')}
+                        </div>
+                      )}
                     </td>
                     <td style={{ padding: '12px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                       {formatTime(order.createdAt)}
