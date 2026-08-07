@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 
 export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentMethod }) {
-  const [timeRange, setTimeRange] = useState('MONTH'); // 'TODAY' | 'WEEK' | 'MONTH' | 'ALL'
+  const [timeRange, setTimeRange] = useState('SHIFT'); // 'SHIFT' | 'WEEK' | 'MONTH' | 'ALL'
   const [paymentFilter, setPaymentFilter] = useState('ALL');
 
   // Filter orders based on selected date range & payment method
@@ -14,8 +14,29 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
     const orderDate = new Date(order.createdAt);
     let inDateRange = true;
 
-    if (timeRange === 'TODAY') {
-      inDateRange = orderDate.toDateString() === now.toDateString();
+    if (timeRange === 'SHIFT') {
+      // Shift-aware filter: uses current open shift window, or last closed shift if no shift is open
+      try {
+        const shiftRaw = localStorage.getItem('shawarma_pos_current_shift');
+        const activeShift = shiftRaw ? JSON.parse(shiftRaw) : null;
+        if (activeShift && activeShift.openedAt) {
+          const shiftStart = new Date(activeShift.openedAt);
+          if (activeShift.isOpen) {
+            // Current open shift: from openedAt to now
+            inDateRange = orderDate >= shiftStart;
+          } else if (activeShift.closedAt) {
+            // Last closed shift: from openedAt to closedAt
+            inDateRange = orderDate >= shiftStart && orderDate <= new Date(activeShift.closedAt);
+          } else {
+            inDateRange = orderDate >= shiftStart;
+          }
+        } else {
+          // Fallback: today's calendar date
+          inDateRange = orderDate.toDateString() === now.toDateString();
+        }
+      } catch {
+        inDateRange = orderDate.toDateString() === now.toDateString();
+      }
     } else if (timeRange === 'WEEK') {
       const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
       inDateRange = orderDate >= oneWeekAgo;
@@ -179,7 +200,7 @@ export default function SalesReportTab({ orders, onDeleteOrder, onUpdatePaymentM
             {/* Time Filter Buttons */}
             <div style={{ display: 'flex', background: 'var(--bg-primary)', padding: '4px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
               {[
-                { id: 'TODAY', label: 'Today' },
+                { id: 'SHIFT', label: '⚡ This Shift' },
                 { id: 'WEEK', label: '7 Days' },
                 { id: 'MONTH', label: 'This Month' },
                 { id: 'ALL', label: 'All Time' }

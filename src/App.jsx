@@ -91,6 +91,8 @@ export default function App() {
 
   const handleShiftUpdated = (updatedShift) => {
     setShift(updatedShift);
+    // Refresh full orders history so SalesReportTab has all historical data
+    setOrders(getOrders());
   };
 
   const handleTriggerZReport = (summary) => {
@@ -688,17 +690,23 @@ export default function App() {
         />
       )}
 
-      {activeTab === 'history' && (
-        <OrderHistory
-          orders={orders}
-          onSelectOrderToReprint={handleSelectOrderToReprint}
-          onDeleteOrder={handleDeleteOrder}
-          onUpdatePaymentMethod={handleUpdatePaymentMethod}
-          onUpdateDeliveryStatus={handleUpdateDeliveryStatus}
-          onEditOrder={handleEditOrder}
-          onCancelOrder={handleCancelOrder}
-        />
-      )}
+      {activeTab === 'history' && (() => {
+        // Orders tab shows ONLY the current open shift's orders and resets when shift closes
+        const currentShiftOrders = shift.isOpen && shift.openedAt
+          ? orders.filter(o => new Date(o.createdAt) >= new Date(shift.openedAt))
+          : [];
+        return (
+          <OrderHistory
+            orders={currentShiftOrders}
+            onSelectOrderToReprint={handleSelectOrderToReprint}
+            onDeleteOrder={handleDeleteOrder}
+            onUpdatePaymentMethod={handleUpdatePaymentMethod}
+            onUpdateDeliveryStatus={handleUpdateDeliveryStatus}
+            onEditOrder={handleEditOrder}
+            onCancelOrder={handleCancelOrder}
+          />
+        );
+      })()}
 
       {activeTab === 'sales' && (
         <SalesReportTab

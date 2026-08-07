@@ -81,17 +81,7 @@ export function getOrders() {
 // Monthly Bill Number Generator (resets on 1st of every month)
 export function getNextBillNumber() {
   initDB();
-  const currentMonth = new Date().toISOString().slice(0, 7); // "YYYY-MM"
-  const lastBillMonth = localStorage.getItem('shawarma_pos_bill_last_month');
-
   let current = Number(localStorage.getItem('shawarma_pos_bill_counter') || 0);
-
-  // If new month started (1st of month), reset bill counter to 0
-  if (lastBillMonth !== currentMonth) {
-    current = 0;
-    localStorage.setItem('shawarma_pos_bill_last_month', currentMonth);
-  }
-
   const next = current + 1;
   localStorage.setItem('shawarma_pos_bill_counter', next.toString());
   return String(next);
@@ -422,11 +412,10 @@ export function openShift({ openingFloat, openedBy }) {
   initDB();
   const shiftId = `SFT-${Math.floor(1000 + Math.random() * 9000)}`;
   const openedAt = new Date().toISOString();
-  const todayStr = openedAt.slice(0, 10);
 
-  // Reset daily KOT/Token counter when opening a new shift / day's sale
+  // Reset counters strictly on shift opening
   localStorage.setItem(DB_KEYS.KOT_COUNTER, '0');
-  localStorage.setItem('shawarma_pos_kot_last_date', todayStr);
+  localStorage.setItem('shawarma_pos_bill_counter', '0');
 
   const newShift = {
     isOpen: true,
@@ -438,7 +427,7 @@ export function openShift({ openingFloat, openedBy }) {
   };
 
   localStorage.setItem(DB_KEYS.SHIFT, JSON.stringify(newShift));
-  addLog('INFO', 'SHIFT_ENGINE', `Shift #${shiftId} OPENED by ${newShift.openedBy} with opening cash float ₹${newShift.openingFloat}. Daily token counter reset to 1.`);
+  addLog('INFO', 'SHIFT_ENGINE', `Shift #${shiftId} OPENED by ${newShift.openedBy} with opening cash float ₹${newShift.openingFloat}. Bill No and KOT counter reset to 1.`);
   return newShift;
 }
 
@@ -505,20 +494,10 @@ export function closeShift({ closingCashCounted, closedBy }) {
   return { success: true, closingSummary, shift: updatedShift };
 }
 
-// KOT Counter & Pending Orders operations (Resets every day)
+// KOT Counter & Pending Orders operations
 export function getNextKOTNumber() {
   initDB();
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const lastKotDate = localStorage.getItem('shawarma_pos_kot_last_date');
-
   let current = Number(localStorage.getItem(DB_KEYS.KOT_COUNTER) || 0);
-
-  // If a new day has started, reset daily token counter to 0
-  if (lastKotDate !== todayStr) {
-    current = 0;
-    localStorage.setItem('shawarma_pos_kot_last_date', todayStr);
-  }
-
   const next = current + 1;
   localStorage.setItem(DB_KEYS.KOT_COUNTER, next.toString());
   addLog('INFO', 'KOT_DISPATCH', `KOT Ticket #${next} generated for kitchen preparation.`);
